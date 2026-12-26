@@ -106,13 +106,16 @@ interface FileSystemWritableLike {
 }
 interface FileSystemFileHandleLike {
   createWritable(): Promise<FileSystemWritableLike>
+  getFile?(): Promise<File>
+  remove?(): Promise<void>
 }
 
 /**
  * 导出试卷。
  * - 优先使用 File System Access API（Chrome/Edge）弹出系统「另存为」对话框，自选保存位置与文件名；
- * - 不支持的浏览器回退为普通下载（保存到浏览器默认下载目录）。
- * 返回：'saved' 已保存到用户选择的位置 / 'downloaded' 已下载到默认目录 / 'cancelled' 用户取消。
+ * - 若「另存为」写入被浏览器拒绝（createWritable 权限/环境限制），清理空文件后回退为
+ *   服务端直链 + 隐藏 iframe 触发浏览器原生下载（不依赖用户手势、不被 blob 下载拦截）。
+ * 返回：'saved' 已保存到用户选择的位置 / 'downloaded' 已交给浏览器下载 / 'cancelled' 用户取消。
  */
 export async function exportPaper(
   id: string,
@@ -121,40 +124,32 @@ export async function exportPaper(
   suggestedName?: string
 ): Promise<'saved' | 'downloaded' | 'cancelled'> {
   const base = import.meta.env.VITE_API_BASE_URL || '/api'
-  const token = localStorage.getItem('aiqgen_token')
+  const token = localStorage.getItem('aiqgen_token') || ''
   const roleName = includeAnswer ? '教师卷' : '学生卷'
   const fallbackName = (suggestedName || `试卷_${id}_${roleName}.${format}`).replace(/[\\/:*?"<>|]/g, '_')
   const mime =
     format === 'pdf'
       ? 'application/pdf'
       : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-  const authHeaders = token ? { Authorization: `Bearer ${token}` } : {}
-  const fetchBlob = () =>
-    axios.get(`${base}/papers/${id}/export`, {
-      params: { format, includeAnswer },
-      responseType: 'blob',
-      headers: authHeaders,
-      timeout: 120000
-    })
 
-  /** 回退：普通下载（浏览器默认下载目录） */
-  const downloadFallback = async (): Promise<'downloaded'> => {
-    const resp = await fetchBlob()
-    const url = URL.createObjectURL(resp.data as Blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = fallbackName
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    URL.revokeObjectURL(url)
+  /**
+   * 可靠回退：服务端直链（?token=）+ 隐藏 iframe 触发浏览器原生下载。
+   * 响应为 Content-Disposition: attachment，浏览器直接走下载管理器，SPA 不跳转。
+   */
+  const navigationDownload = (): 'downloaded' => {
+    const url = `${base}/papers/${id}/export?format=${format}&includeAnswer=${includeAnswer}&token=${encodeURIComponent(token)}`
+    const frame = document.createElement('iframe')
+    frame.style.display = 'none'
+    frame.src = url
+    document.body.appendChild(frame)
+    window.setTimeout(() => frame.remove(), 60_000)
     return 'downloaded'
   }
 
-  const picker = (window as unknown as { showSaveFilePicker?: (options: unknown) => Promise<FileSystemFileHandleLike> })
-    .showSaveFilePicker
+  const picker = (window as unknown as {
+    showSaveFilePicker?: (options: unknown) => Promise<FileSystemFileHandleLike>
+  }).showSaveFilePicker
   if (typeof picker === 'function') {
-    // 先弹「另存为」对话框（必须在用户点击手势内调用），再请求文件流写入
     let handle: FileSystemFileHandleLike | null = null
     try {
       handle = await picker({
@@ -170,35 +165,48 @@ export async function exportPaper(
       if ((e as { name?: string })?.name === 'AbortError') {
         return 'cancelled'
       }
-      throw e
+      // 弹窗本身被禁止（无手势/权限）：直接走直链下载
+      return navigationDownload()
     }
     if (!handle) {
       return 'cancelled'
     }
-    // 重要：createWritable 必须在用户手势仍有效时调用，不能等 axios 下载完成后再调
-    // （否则 Chrome 会报 "createWritable ... not allowed ... in the current context"）
-    let writable: FileSystemWritableLike
+
     try {
-      writable = await handle.createWritable()
-    } catch {
-      // 个别浏览器/上下文不允许 createWritable：自动回退为默认下载
-      return downloadFallback()
-    }
-    try {
-      const resp = await fetchBlob()
-      await writable.write(resp.data as Blob)
-      await writable.close()
-      return 'saved'
-    } catch (e) {
-      // 写入失败时放弃临时文件，避免留下空文件
+      const writable = await handle.createWritable()
       try {
-        await writable.abort?.()
+        const resp = await axios.get(`${base}/papers/${id}/export`, {
+          params: { format, includeAnswer },
+          responseType: 'blob',
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          timeout: 120000
+        })
+        await writable.write(resp.data as Blob)
+        await writable.close()
+        return 'saved'
+      } catch (e) {
+        // 下载/写入失败：放弃临时文件，避免留下空文件
+        try {
+          await writable.abort?.()
+        } catch {
+          /* ignore */
+        }
+        throw e
+      }
+    } catch (e) {
+      // createWritable 被浏览器拒绝（权限/环境限制）：清理弹窗创建的空文件，改用直链下载
+      try {
+        const file = await handle.getFile?.()
+        if (file && file.size === 0) {
+          await handle.remove?.()
+        }
       } catch {
         /* ignore */
       }
-      throw e
+      console.warn('[export] createWritable 不可用，已回退直链下载：', e)
+      return navigationDownload()
     }
   }
 
-  return downloadFallback()
+  return navigationDownload()
 }

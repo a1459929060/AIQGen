@@ -37,15 +37,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         String header = request.getHeader("Authorization");
+        String token = null;
+        if (header != null && header.startsWith(BEARER_PREFIX)) {
+            token = header.substring(BEARER_PREFIX.length());
+        } else if (header != null) {
+            request.setAttribute(TOKEN_INVALID_ATTR, true);
+        } else {
+            // 文件下载等无法自定义请求头的场景：允许通过 ?token= 传递（约束规范 §2.6）
+            token = request.getParameter("token");
+        }
         try {
-            if (header != null && header.startsWith(BEARER_PREFIX)) {
-                LoginUser user = jwtUtil.parse(header.substring(BEARER_PREFIX.length()));
+            if (token != null && !token.isBlank()) {
+                LoginUser user = jwtUtil.parse(token);
                 TenantContext.setTeamId(user.getTeamId());
                 UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                         user, null, List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole())));
                 SecurityContextHolder.getContext().setAuthentication(auth);
-            } else if (header != null) {
-                request.setAttribute(TOKEN_INVALID_ATTR, true);
             }
         } catch (JwtException | IllegalArgumentException e) {
             request.setAttribute(TOKEN_INVALID_ATTR, true);
