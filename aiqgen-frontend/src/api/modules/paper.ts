@@ -102,6 +102,7 @@ export function deletePaper(id: string): Promise<void> {
 interface FileSystemWritableLike {
   write(data: Blob): Promise<void>
   close(): Promise<void>
+  abort?(): Promise<void>
 }
 interface FileSystemFileHandleLike {
   createWritable(): Promise<FileSystemWritableLike>
@@ -136,6 +137,20 @@ export async function exportPaper(
       timeout: 120000
     })
 
+  /** 回退：普通下载（浏览器默认下载目录） */
+  const downloadFallback = async (): Promise<'downloaded'> => {
+    const resp = await fetchBlob()
+    const url = URL.createObjectURL(resp.data as Blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = fallbackName
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
+    URL.revokeObjectURL(url)
+    return 'downloaded'
+  }
+
   const picker = (window as unknown as { showSaveFilePicker?: (options: unknown) => Promise<FileSystemFileHandleLike> })
     .showSaveFilePicker
   if (typeof picker === 'function') {
@@ -160,22 +175,30 @@ export async function exportPaper(
     if (!handle) {
       return 'cancelled'
     }
-    const resp = await fetchBlob()
-    const writable = await handle.createWritable()
-    await writable.write(resp.data as Blob)
-    await writable.close()
-    return 'saved'
+    // 重要：createWritable 必须在用户手势仍有效时调用，不能等 axios 下载完成后再调
+    // （否则 Chrome 会报 "createWritable ... not allowed ... in the current context"）
+    let writable: FileSystemWritableLike
+    try {
+      writable = await handle.createWritable()
+    } catch {
+      // 个别浏览器/上下文不允许 createWritable：自动回退为默认下载
+      return downloadFallback()
+    }
+    try {
+      const resp = await fetchBlob()
+      await writable.write(resp.data as Blob)
+      await writable.close()
+      return 'saved'
+    } catch (e) {
+      // 写入失败时放弃临时文件，避免留下空文件
+      try {
+        await writable.abort?.()
+      } catch {
+        /* ignore */
+      }
+      throw e
+    }
   }
 
-  // 回退：普通下载（浏览器默认下载目录）
-  const resp = await fetchBlob()
-  const url = URL.createObjectURL(resp.data as Blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = fallbackName
-  document.body.appendChild(a)
-  a.click()
-  a.remove()
-  URL.revokeObjectURL(url)
-  return 'downloaded'
+  return downloadFallback()
 }

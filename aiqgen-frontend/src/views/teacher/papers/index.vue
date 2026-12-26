@@ -321,7 +321,7 @@ async function onExport(row: { id: string; title?: string }, cmd: string) {
     if (result === 'saved') {
       ElMessage.success('已导出')
     } else if (result === 'downloaded') {
-      ElMessage.success('已保存到浏览器默认下载目录（当前浏览器不支持自选保存位置）')
+      ElMessage.success('已下载到浏览器默认下载目录（当前环境不支持自选保存位置，已自动回退）')
     }
   } catch (e: any) {
     ElMessage.error('导出失败：' + (e?.message || '请稍后重试'))
