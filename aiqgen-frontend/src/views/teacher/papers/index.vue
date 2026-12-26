@@ -312,11 +312,17 @@ async function remove(row: PaperVO) {
   await load()
 }
 
-async function onExport(row: { id: string }, cmd: string) {
+async function onExport(row: { id: string; title?: string }, cmd: string) {
   const [format, role] = cmd.split('-') as ['docx' | 'pdf', 'student' | 'teacher']
+  const includeAnswer = role === 'teacher'
+  const name = `${row.title || '试卷'}_${includeAnswer ? '教师卷' : '学生卷'}.${format}`
   try {
-    await exportPaper(row.id, format, role === 'teacher')
-    ElMessage.success('已开始下载')
+    const result = await exportPaper(row.id, format, includeAnswer, name)
+    if (result === 'saved') {
+      ElMessage.success('已导出')
+    } else if (result === 'downloaded') {
+      ElMessage.success('已保存到浏览器默认下载目录（当前浏览器不支持自选保存位置）')
+    }
   } catch (e: any) {
     ElMessage.error('导出失败：' + (e?.message || '请稍后重试'))
   }

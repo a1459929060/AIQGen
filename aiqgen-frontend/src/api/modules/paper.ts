@@ -98,35 +98,84 @@ export function deletePaper(id: string): Promise<void> {
   return del<void>(`/papers/${id}`)
 }
 
+/** File System Access API 最小类型（TS 默认 lib 未包含 showSaveFilePicker） */
+interface FileSystemWritableLike {
+  write(data: Blob): Promise<void>
+  close(): Promise<void>
+}
+interface FileSystemFileHandleLike {
+  createWritable(): Promise<FileSystemWritableLike>
+}
+
 /**
- * 导出试卷（下载文件）。
- * 使用原生 axios 以 blob 方式请求（绕开统一 JSON 拦截器），带 JWT。
+ * 导出试卷。
+ * - 优先使用 File System Access API（Chrome/Edge）弹出系统「另存为」对话框，自选保存位置与文件名；
+ * - 不支持的浏览器回退为普通下载（保存到浏览器默认下载目录）。
+ * 返回：'saved' 已保存到用户选择的位置 / 'downloaded' 已下载到默认目录 / 'cancelled' 用户取消。
  */
-export async function exportPaper(id: string, format: 'docx' | 'pdf', includeAnswer: boolean): Promise<void> {
+export async function exportPaper(
+  id: string,
+  format: 'docx' | 'pdf',
+  includeAnswer: boolean,
+  suggestedName?: string
+): Promise<'saved' | 'downloaded' | 'cancelled'> {
   const base = import.meta.env.VITE_API_BASE_URL || '/api'
   const token = localStorage.getItem('aiqgen_token')
-  try {
-    const resp = await axios.get(`${base}/papers/${id}/export`, {
+  const roleName = includeAnswer ? '教师卷' : '学生卷'
+  const fallbackName = (suggestedName || `试卷_${id}_${roleName}.${format}`).replace(/[\\/:*?"<>|]/g, '_')
+  const mime =
+    format === 'pdf'
+      ? 'application/pdf'
+      : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  const authHeaders = token ? { Authorization: `Bearer ${token}` } : {}
+  const fetchBlob = () =>
+    axios.get(`${base}/papers/${id}/export`, {
       params: { format, includeAnswer },
       responseType: 'blob',
-      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      headers: authHeaders,
       timeout: 120000
     })
-    const disposition = (resp.headers['content-disposition'] || '') as string
-    let filename = `试卷_${id}_${includeAnswer ? '教师卷' : '学生卷'}.${format}`
-    const match = /filename\*=UTF-8''([^;]+)/i.exec(disposition)
-    if (match) {
-      filename = decodeURIComponent(match[1])
+
+  const picker = (window as unknown as { showSaveFilePicker?: (options: unknown) => Promise<FileSystemFileHandleLike> })
+    .showSaveFilePicker
+  if (typeof picker === 'function') {
+    // 先弹「另存为」对话框（必须在用户点击手势内调用），再请求文件流写入
+    let handle: FileSystemFileHandleLike | null = null
+    try {
+      handle = await picker({
+        suggestedName: fallbackName,
+        types: [
+          {
+            description: format === 'pdf' ? 'PDF 文档' : 'Word 文档',
+            accept: { [mime]: ['.' + format] }
+          }
+        ]
+      })
+    } catch (e: unknown) {
+      if ((e as { name?: string })?.name === 'AbortError') {
+        return 'cancelled'
+      }
+      throw e
     }
-    const url = URL.createObjectURL(resp.data as Blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = filename
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
-    URL.revokeObjectURL(url)
-  } catch (error) {
-    throw error
+    if (!handle) {
+      return 'cancelled'
+    }
+    const resp = await fetchBlob()
+    const writable = await handle.createWritable()
+    await writable.write(resp.data as Blob)
+    await writable.close()
+    return 'saved'
   }
+
+  // 回退：普通下载（浏览器默认下载目录）
+  const resp = await fetchBlob()
+  const url = URL.createObjectURL(resp.data as Blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = fallbackName
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
+  return 'downloaded'
 }
