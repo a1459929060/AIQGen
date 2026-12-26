@@ -1,4 +1,5 @@
 import { get, post, put, del } from '../request'
+import type { PageResult } from '../request'
 
 export interface LlmConfigVO {
   baseUrl: string
@@ -94,4 +95,39 @@ export function testTemplate(id: string, variables?: Record<string, string>): Pr
 
 export function templateVariables(): Promise<{ name: string; description: string }[]> {
   return get<{ name: string; description: string }[]>('/admin/prompt-templates/variables')
+}
+
+// ---------------- 调用日志 ----------------
+
+export interface LlmCallLogVO {
+  id: string
+  businessType: string
+  model: string
+  promptTokens: number
+  completionTokens: number
+  durationMs: number
+  status: string
+  errorMsg?: string
+  userId: string
+  creatorName?: string
+  createdAt: string
+}
+
+export interface LlmCallLogDetailVO extends LlmCallLogVO {
+  requestContent: string
+  responseContent: string
+}
+
+export function listCallLogs(params: {
+  businessType?: string
+  status?: string
+  keyword?: string
+  page: number
+  size: number
+}): Promise<PageResult<LlmCallLogVO>> {
+  return get<PageResult<LlmCallLogVO>>('/admin/llm/call-logs', params)
+}
+
+export function getCallLog(id: string): Promise<LlmCallLogDetailVO> {
+  return get<LlmCallLogDetailVO>(`/admin/llm/call-logs/${id}`)
 }

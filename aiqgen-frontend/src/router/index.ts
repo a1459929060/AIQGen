@@ -50,6 +50,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '试卷管理' }
       },
       {
+        path: 'teacher/stats',
+        name: 'TeacherStats',
+        component: () => import('@/views/teacher/stats/index.vue'),
+        meta: { title: '统计看板' }
+      },
+      {
         path: 'profile',
         name: 'Profile',
         component: () => import('@/views/profile/index.vue'),
@@ -84,6 +90,18 @@ const routes: RouteRecordRaw[] = [
         name: 'AdminReview',
         component: () => import('@/views/admin/review/index.vue'),
         meta: { title: '试题审核', adminOnly: true }
+      },
+      {
+        path: 'admin/stats',
+        name: 'AdminStats',
+        component: () => import('@/views/admin/stats/index.vue'),
+        meta: { title: '管理统计', adminOnly: true }
+      },
+      {
+        path: 'admin/logs',
+        name: 'AdminLogs',
+        component: () => import('@/views/admin/logs/index.vue'),
+        meta: { title: '调用日志', adminOnly: true }
       }
     ]
   },
