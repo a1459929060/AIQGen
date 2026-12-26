@@ -36,6 +36,14 @@
                 <el-radio-button value="join-team">加入团队</el-radio-button>
               </el-radio-group>
             </el-form-item>
+            <el-alert
+              v-if="regForm.registerType === 'join-team'"
+              class="reg-tip"
+              type="info"
+              :closable="false"
+              show-icon
+              title="加入团队请使用一个从未注册过的用户名；注册成功后需团队管理员审核通过才能登录。"
+            />
             <el-form-item v-if="regForm.registerType === 'create-team'" label="团队名称" prop="teamName">
               <el-input v-model="regForm.teamName" placeholder="请输入团队名称" />
             </el-form-item>
@@ -181,6 +189,10 @@ async function doRegister() {
 
   .submit {
     width: 100%;
+  }
+
+  .reg-tip {
+    margin-bottom: 16px;
   }
 }
 </style>

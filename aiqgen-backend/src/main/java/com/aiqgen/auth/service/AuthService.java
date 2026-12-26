@@ -163,7 +163,7 @@ public class AuthService {
         Long count = userMapper.selectCount(new LambdaQueryWrapper<SysUser>()
                 .eq(SysUser::getUsername, username));
         if (count > 0) {
-            throw new BizException(ErrorCode.CONFLICT, "用户名已存在");
+            throw new BizException(ErrorCode.CONFLICT, "用户名已存在，请更换一个未注册过的用户名后重试");
         }
     }
 

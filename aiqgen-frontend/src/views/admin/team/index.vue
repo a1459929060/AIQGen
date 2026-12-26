@@ -10,10 +10,8 @@
           <el-button type="primary" :loading="savingTeam" @click="saveTeam">保存名称</el-button>
         </el-form-item>
         <el-form-item v-if="team?.type === 'team'" label="邀请码">
-          <el-tag size="large" type="warning">{{ team.code }}</el-tag>
-        </el-form-item>
-        <el-form-item v-if="team?.type === 'team'">
-          <el-button @click="copyCode">复制邀请码</el-button>
+          <el-input :model-value="team.code" readonly class="invite-input" />
+          <el-button class="copy-btn" @click="copyCode">复制</el-button>
           <el-button type="danger" plain :loading="resetting" @click="resetCode">重置邀请码</el-button>
         </el-form-item>
       </el-form>
@@ -152,6 +150,7 @@ import {
   updateUserStatus
 } from '@/api/modules/auth'
 import type { TeamVO, UserVO } from '@/api/modules/auth'
+import { copyText } from '@/utils/clipboard'
 
 const team = ref<TeamVO | null>(null)
 const teamName = ref('')
@@ -222,11 +221,11 @@ async function saveTeam() {
 
 async function copyCode() {
   if (!team.value?.code) return
-  try {
-    await navigator.clipboard.writeText(team.value.code)
+  const ok = await copyText(team.value.code)
+  if (ok) {
     ElMessage.success('邀请码已复制')
-  } catch {
-    ElMessage.info(`邀请码：${team.value.code}`)
+  } else {
+    ElMessage.warning('自动复制失败，请手动选中上方邀请码输入框中的内容复制（Ctrl+C）')
   }
 }
 
@@ -338,6 +337,14 @@ onMounted(async () => {
   .pagination {
     margin-top: 16px;
     justify-content: flex-end;
+  }
+
+  .invite-input {
+    width: 150px;
+  }
+
+  .copy-btn {
+    margin-left: 8px;
   }
 }
 </style>
