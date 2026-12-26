@@ -27,8 +27,11 @@ import type { SubjectNode } from '@/api/modules/subject'
  * 学科→章节→知识点 级联多选（出题知识点约束，上限 maxCount 个）
  * v-model: string[]（**仅知识点 id**）
  * subjectId：传入时仅展示该学科的知识点（防止跨学科误选）
- * 说明：check-strictly + 非叶子节点 disabled，确保只能勾选叶子知识点，
- *      避免把章节/学科 id 当作知识点 id 传给后端。
+ * 说明：
+ *  - 数据统一为 children 字段（树选择器同一 props.children 作用于每一层，
+ *    原始数据章节下的字段是 knowledgePoints，必须转换，否则知识点层不显示）；
+ *  - check-strictly + 学科/章节节点 disabled：只能勾选叶子知识点，
+ *    避免把章节/学科 id 当作知识点 id 传给后端。
  */
 const props = withDefaults(
   defineProps<{
@@ -47,17 +50,17 @@ const emit = defineEmits<{
 const selected = ref<string[]>([...props.modelValue])
 
 const fullTree = ref<SubjectNode[]>([])
-const treeProps = { value: 'id', label: 'name', children: 'chapters' }
 
 interface SelectNode {
   id: string
   name: string
   disabled?: boolean
-  chapters?: SelectNode[]
-  knowledgePoints?: SelectNode[]
+  children?: SelectNode[]
 }
 
-// 仅叶子（知识点）可选：学科/章节节点 disabled，check-strictly 防止父级连动
+const treeProps = { value: 'id', label: 'name', children: 'children' }
+
+// 统一转换为 children 结构：学科 → 章节 → 知识点（仅知识点可选）
 const treeData = computed<SelectNode[]>(() => {
   const subjects = props.subjectId
     ? fullTree.value.filter((s) => s.id === props.subjectId)
@@ -66,11 +69,11 @@ const treeData = computed<SelectNode[]>(() => {
     id: s.id,
     name: s.name,
     disabled: true,
-    chapters: s.chapters.map((c) => ({
+    children: s.chapters.map((c) => ({
       id: c.id,
       name: c.name,
       disabled: true,
-      knowledgePoints: c.knowledgePoints.map((kp) => ({ id: kp.id, name: kp.name }))
+      children: c.knowledgePoints.map((kp) => ({ id: kp.id, name: kp.name }))
     }))
   }))
 })
