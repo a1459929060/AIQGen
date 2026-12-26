@@ -1,0 +1,4 @@
+# 统一换行符：文本文件 LF；Windows 脚本保留 CRLF
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf

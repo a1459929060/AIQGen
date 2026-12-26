@@ -1,0 +1,19 @@
+# 通用
+.DS_Store
+Thumbs.db
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# 依赖与构建产物
+node_modules/
+target/
+dist/
+
+# 本地密钥（禁止提交）
+secrets*.yml
+.env.local
+.env.*.local

@@ -1,0 +1,13 @@
+# 开发环境配置
+# 密码等敏感信息放在 secrets-local.yml（已被 .gitignore 忽略），此处不写死任何密钥
+spring:
+  config:
+    import: optional:file:./secrets-local.yml
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+logging:
+  level:
+    com.aiqgen: debug
