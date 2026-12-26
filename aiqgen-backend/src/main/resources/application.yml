@@ -37,3 +37,10 @@ springdoc:
     path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
+
+# AIQGen 业务配置
+aiqgen:
+  jwt:
+    # HS256 密钥（>=32 字节）；生产用 JWT_SECRET 环境变量覆盖
+    secret: ${JWT_SECRET:aiqgen-dev-secret-0123456789-abcdefghijklmnopqrstuvwxyz}
+    expire-minutes: ${JWT_EXPIRE_MINUTES:1440}

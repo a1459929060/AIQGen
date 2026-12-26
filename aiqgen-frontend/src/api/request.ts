@@ -39,7 +39,9 @@ request.interceptors.response.use(
       if (res.code === 40100 || res.code === 40101) {
         localStorage.removeItem('aiqgen_token')
         ElMessage.error(res.message || '登录已过期，请重新登录')
-        // P1 接入登录页后跳转 /login
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login'
+        }
       } else if (res.code === 42900) {
         ElMessage.warning(res.message || '调用配额已用尽')
       } else {

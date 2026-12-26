@@ -1,33 +1,37 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-
-export interface UserInfo {
-  id: string
-  username: string
-  realName: string
-  role: 'admin' | 'teacher'
-  teamId: string
-  teamType: 'personal' | 'team'
-  teamName: string
-}
+import { getMe } from '@/api/modules/auth'
+import type { UserVO, TeamVO, LoginResult } from '@/api/modules/auth'
 
 /**
- * 用户信息（P1 登录后填充）
+ * 用户状态：token + 用户信息 + 空间信息
  */
 export const useUserStore = defineStore('user', () => {
   const token = ref<string>(localStorage.getItem('aiqgen_token') || '')
-  const userInfo = ref<UserInfo | null>(null)
+  const userInfo = ref<UserVO | null>(null)
+  const teamInfo = ref<TeamVO | null>(null)
 
-  function setToken(value: string) {
-    token.value = value
-    localStorage.setItem('aiqgen_token', value)
+  /** 登录/注册成功后写入 */
+  function applyLogin(result: LoginResult) {
+    token.value = result.token
+    localStorage.setItem('aiqgen_token', result.token)
+    userInfo.value = result.user
+    teamInfo.value = result.team
   }
 
-  function clearToken() {
+  /** 刷新页面后拉取当前用户信息 */
+  async function fetchMe() {
+    const me = await getMe()
+    userInfo.value = me.user
+    teamInfo.value = me.team
+  }
+
+  function logout() {
     token.value = ''
     localStorage.removeItem('aiqgen_token')
     userInfo.value = null
+    teamInfo.value = null
   }
 
-  return { token, userInfo, setToken, clearToken }
+  return { token, userInfo, teamInfo, applyLogin, fetchMe, logout }
 })

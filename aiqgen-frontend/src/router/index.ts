@@ -1,13 +1,39 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
+import { useUserStore } from '@/store/user'
 
 const routes: RouteRecordRaw[] = [
   {
+    path: '/login',
+    name: 'Login',
+    component: () => import('@/views/login/index.vue'),
+    meta: { title: '登录', public: true }
+  },
+  {
     path: '/',
-    name: 'Home',
-    component: () => import('@/views/home/index.vue'),
-    meta: { title: '首页' }
-  }
+    component: () => import('@/layouts/BasicLayout.vue'),
+    children: [
+      {
+        path: '',
+        name: 'Home',
+        component: () => import('@/views/home/index.vue'),
+        meta: { title: '首页' }
+      },
+      {
+        path: 'profile',
+        name: 'Profile',
+        component: () => import('@/views/profile/index.vue'),
+        meta: { title: '个人中心' }
+      },
+      {
+        path: 'admin/team',
+        name: 'AdminTeam',
+        component: () => import('@/views/admin/team/index.vue'),
+        meta: { title: '团队管理', adminOnly: true }
+      }
+    ]
+  },
+  { path: '/:pathMatch(.*)*', redirect: '/' }
 ]
 
 const router = createRouter({
@@ -15,9 +41,30 @@ const router = createRouter({
   routes
 })
 
-// 路由守卫：P1 接入登录后在此做登录态与角色校验
-router.beforeEach((to) => {
+// 路由守卫：登录态 + 角色控制（权威校验在后端，这里只是体验）
+router.beforeEach(async (to) => {
+  const userStore = useUserStore()
   document.title = to.meta.title ? `${to.meta.title} - AIQGen` : 'AIQGen'
+
+  if (to.meta.public) {
+    if (userStore.token && to.path === '/login') {
+      return { path: '/' }
+    }
+    return true
+  }
+  if (!userStore.token) {
+    return { path: '/login', query: { redirect: to.fullPath } }
+  }
+  if (!userStore.userInfo) {
+    try {
+      await userStore.fetchMe()
+    } catch {
+      return false
+    }
+  }
+  if (to.meta.adminOnly && userStore.userInfo?.role !== 'admin') {
+    return { path: '/' }
+  }
   return true
 })
 
