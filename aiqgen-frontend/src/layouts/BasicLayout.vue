@@ -13,9 +13,11 @@
         <el-menu-item index="/teacher/subjects">知识点浏览</el-menu-item>
         <el-menu-item index="/teacher/generate">AI 出题</el-menu-item>
         <el-menu-item index="/teacher/records">生成记录</el-menu-item>
+        <el-menu-item index="/teacher/questions">题库管理</el-menu-item>
         <el-menu-item index="/profile">个人中心</el-menu-item>
         <el-menu-item v-if="isAdmin" index="/admin/team">团队管理</el-menu-item>
         <el-menu-item v-if="isAdmin" index="/admin/subjects">分类管理</el-menu-item>
+        <el-menu-item v-if="isAdmin" index="/admin/review">试题审核</el-menu-item>
         <el-menu-item v-if="isAdmin" index="/admin/templates">提示词模板</el-menu-item>
         <el-menu-item v-if="isAdmin" index="/admin/llm">模型配置</el-menu-item>
       </el-menu>

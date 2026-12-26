@@ -39,7 +39,7 @@ public class MybatisPlusConfig {
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
-        interceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.MYSQL));
+        // 顺序很重要：租户插件必须在分页插件之前，否则分页 COUNT 查询不会追加 team_id 条件
         interceptor.addInnerInterceptor(new TenantLineInnerInterceptor(new TenantLineHandler() {
             @Override
             public Expression getTenantId() {
@@ -58,6 +58,7 @@ public class MybatisPlusConfig {
                 return teamId == null || TENANT_EXEMPT_TABLES.contains(tableName.toLowerCase());
             }
         }));
+        interceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.MYSQL));
         return interceptor;
     }
 }

@@ -38,6 +38,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '生成记录' }
       },
       {
+        path: 'teacher/questions',
+        name: 'TeacherQuestions',
+        component: () => import('@/views/teacher/questions/index.vue'),
+        meta: { title: '题库管理' }
+      },
+      {
         path: 'profile',
         name: 'Profile',
         component: () => import('@/views/profile/index.vue'),
@@ -66,6 +72,12 @@ const routes: RouteRecordRaw[] = [
         name: 'AdminTemplates',
         component: () => import('@/views/admin/templates/index.vue'),
         meta: { title: '提示词模板', adminOnly: true }
+      },
+      {
+        path: 'admin/review',
+        name: 'AdminReview',
+        component: () => import('@/views/admin/review/index.vue'),
+        meta: { title: '试题审核', adminOnly: true }
       }
     ]
   },
