@@ -53,7 +53,22 @@ request.interceptors.response.use(
     return res.data
   },
   (error) => {
-    ElMessage.error(error.message || '网络异常，请稍后重试')
+    // HTTP 错误（4xx/5xx）时后端仍返回 Result JSON，优先展示后端 message
+    const data = error?.response?.data
+    const message =
+      data && typeof data === 'object' && data.message
+        ? data.message
+        : error.message || '网络异常，请稍后重试'
+
+    if (error?.response?.status === 401) {
+      localStorage.removeItem('aiqgen_token')
+      ElMessage.error(message || '登录已过期，请重新登录')
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login'
+      }
+    } else {
+      ElMessage.error(message)
+    }
     return Promise.reject(error)
   }
 )
