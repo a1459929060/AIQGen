@@ -106,4 +106,24 @@ class JsonRobustParserTest {
         assertEquals(0, r.getSuccessCount());
         assertEquals(3, r.getFailCount());
     }
+
+    @Test
+    void shouldNormalizeChineseTypeNames() {
+        // 真实故障样本（variant record 25）：模型把 type 输出为中文"单选题"等
+        String chinese = "{\"questions\":["
+                + "{\"type\":\"单选题\",\"stem\":\"下列各式中，能表示 y 是 x 的函数的是（ ）\","
+                + "\"options\":[{\"key\":\"A\",\"text\":\"y²＝x\"},{\"key\":\"B\",\"text\":\"y＝2x＋1\"}],"
+                + "\"answer\":\"B\",\"analysis\":\"解析\"},"
+                + "{\"type\":\"多选题\",\"stem\":\"下列属于函数的有（ ）\","
+                + "\"options\":[{\"key\":\"A\",\"text\":\"y=x\"},{\"key\":\"B\",\"text\":\"y=|x|\"}],"
+                + "\"answer\":[\"A\",\"B\"],\"analysis\":\"解析\"},"
+                + "{\"type\":\"判断题\",\"stem\":\"函数必有定义域。\",\"answer\":\"T\"},"
+                + "{\"type\":\"简答题\",\"stem\":\"简述函数的概念。\",\"answer\":\"要点\"}]}";
+        ParseResult r = parser.parse(chinese, 4);
+        assertEquals(4, r.getSuccessCount(), "中文题型名应被归一化，实际错误：" + r.getError());
+        assertEquals("single", r.getQuestions().get(0).getType());
+        assertEquals("multiple", r.getQuestions().get(1).getType());
+        assertEquals("judge", r.getQuestions().get(2).getType());
+        assertEquals("short", r.getQuestions().get(3).getType());
+    }
 }

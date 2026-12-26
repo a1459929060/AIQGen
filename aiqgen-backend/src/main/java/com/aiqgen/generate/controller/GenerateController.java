@@ -27,6 +27,12 @@ public class GenerateController {
         return Result.ok(generateService.generate(req));
     }
 
+    @Operation(summary = "基于题库原题生成变式题（同考点、不同情境）")
+    @PostMapping("/generate/variants")
+    public Result<GenerateResponse> generateVariants(@Valid @RequestBody VariantRequest req) {
+        return Result.ok(generateService.generateVariants(req));
+    }
+
     @Operation(summary = "保存草稿修改（整批）")
     @PutMapping("/generate/drafts/{recordId}")
     public Result<Void> saveDraft(@PathVariable Long recordId, @Valid @RequestBody DraftSaveRequest req) {

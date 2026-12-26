@@ -163,6 +163,114 @@ public class GenerateService {
         return resp;
     }
 
+    // ==================== 变式出题 ====================
+
+    /**
+     * 基于题库原题生成同考点、不同情境的变式题（模板 type=variant），结果同样进入草稿与生成记录，
+     * 复用现有的草稿编辑、单题重生成与提交审核流程。
+     */
+    @Transactional
+    public GenerateResponse generateVariants(VariantRequest req) {
+        LoginUser me = SecurityUtils.getCurrentUser();
+        Question origin = questionMapper.selectById(req.getQuestionId());
+        if (origin == null) {
+            throw new BizException(ErrorCode.NOT_FOUND, "原题不存在");
+        }
+        if (!"approved".equals(origin.getStatus())) {
+            throw new BizException(ErrorCode.PARAM_ERROR, "只能对已通过审核的题目生成变式题");
+        }
+        llmConfigService.checkQuota(me.getTeamId());
+        PromptTemplate template = templateService.getEnabled("variant", me.getTeamId());
+        if (template == null) {
+            throw new BizException(ErrorCode.LLM_CALL_FAILED, "变式题提示词模板未配置");
+        }
+        String difficulty = StringUtils.hasText(req.getDifficulty()) ? req.getDifficulty() : origin.getDifficulty();
+        Subject subject = subjectMapper.selectById(origin.getSubjectId());
+        List<Long> kpIds = questionKnowledgeMapper.selectList(new LambdaQueryWrapper<QuestionKnowledge>()
+                        .eq(QuestionKnowledge::getQuestionId, origin.getId()))
+                .stream().map(QuestionKnowledge::getKnowledgePointId).toList();
+        String kpNames = kpIds.isEmpty() ? "" : knowledgePointMapper.selectBatchIds(kpIds).stream()
+                .map(KnowledgePoint::getName).collect(Collectors.joining("、"));
+
+        Map<String, String> vars = new LinkedHashMap<>();
+        vars.put("subject_name", subject == null ? "" : subject.getName());
+        vars.put("knowledge_points", kpNames);
+        vars.put("question_type", TYPE_CN.getOrDefault(origin.getType(), origin.getType()));
+        vars.put("question_count", String.valueOf(req.getCount()));
+        vars.put("difficulty", DIFF_CN.getOrDefault(difficulty, difficulty));
+        vars.put("score", String.valueOf(origin.getScore()));
+        vars.put("extra_requirements", StringUtils.hasText(req.getRequirement()) ? req.getRequirement() : "");
+        vars.put("original_stem", origin.getStem());
+        vars.put("original_answer", origin.getAnswer() == null ? "" : origin.getAnswer());
+        vars.put("original_analysis", origin.getAnalysis() == null ? "" : origin.getAnalysis());
+        String system = templateService.render(template.getSystemPrompt(), vars);
+        String user = templateService.render(template.getUserPrompt(), vars);
+
+        LlmResult result = llmClient.chat(
+                CallContext.builder()
+                        .teamId(me.getTeamId())
+                        .userId(me.getUserId())
+                        .businessType("variant")
+                        .templateId(template.getId())
+                        .questionCount(req.getCount())
+                        .questionType(origin.getType())
+                        .build(),
+                system, user, llmConfigService.getEffective(me.getTeamId()));
+
+        ParseResult parsed = jsonRobustParser.parse(result.getContent(), req.getCount());
+        int failCount = req.getCount() - parsed.getSuccessCount();
+
+        GenerateRecord record = new GenerateRecord();
+        record.setTeamId(me.getTeamId());
+        record.setUserId(me.getUserId());
+        record.setBusinessType("variant");
+        record.setSubjectId(origin.getSubjectId());
+        record.setParamsJson(writeJson(req));
+        record.setPromptContent("【system】\n" + system + "\n\n【user】\n" + user);
+        record.setResponseContent(result.getContent());
+        record.setQuestionCount(req.getCount());
+        record.setSuccessCount(parsed.getSuccessCount());
+        record.setStatus(parsed.getSuccessCount() == 0 ? "fail" : (failCount > 0 ? "partial" : "success"));
+        record.setErrorMsg(parsed.getError());
+        record.setDurationMs(result.getDurationMs());
+        record.setModel(result.getModel());
+        recordMapper.insert(record);
+
+        List<DraftQuestionDTO> questions = new ArrayList<>();
+        int seq = 0;
+        for (ParsedQuestion pq : parsed.getQuestions()) {
+            AiDraft draft = new AiDraft();
+            draft.setTeamId(me.getTeamId());
+            draft.setRecordId(record.getId());
+            draft.setUserId(me.getUserId());
+            draft.setSeqNo(seq);
+            draft.setSubjectId(origin.getSubjectId());
+            draft.setChapterId(origin.getChapterId());
+            draft.setType(pq.getType() == null ? origin.getType() : pq.getType());
+            draft.setDifficulty(difficulty);
+            draft.setScore(origin.getScore());
+            draft.setStem(pq.getStem());
+            draft.setOptions(pq.getOptions().isEmpty() ? null : writeJson(pq.getOptions()));
+            draft.setAnswer(toAnswerText(draft.getType(), pq.getAnswer()));
+            draft.setAnalysis(pq.getAnalysis());
+            draft.setKnowledgePointIds(writeJson(kpIds));
+            draft.setStatus("editing");
+            draftMapper.insert(draft);
+            questions.add(toDto(draft, pq.getAnswer()));
+            seq++;
+        }
+
+        GenerateResponse resp = new GenerateResponse();
+        resp.setRecordId(record.getId());
+        resp.setSuccessCount(parsed.getSuccessCount());
+        resp.setFailCount(failCount);
+        resp.setModel(result.getModel());
+        resp.setDurationMs(result.getDurationMs());
+        resp.setErrorMsg(parsed.getError());
+        resp.setQuestions(questions);
+        return resp;
+    }
+
     // ==================== 单题重生成 ====================
 
     @Transactional

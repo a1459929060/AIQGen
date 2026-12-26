@@ -14,6 +14,7 @@
         <el-menu-item index="/teacher/generate">AI 出题</el-menu-item>
         <el-menu-item index="/teacher/records">生成记录</el-menu-item>
         <el-menu-item index="/teacher/questions">题库管理</el-menu-item>
+        <el-menu-item index="/teacher/papers">试卷管理</el-menu-item>
         <el-menu-item index="/profile">个人中心</el-menu-item>
         <el-menu-item v-if="isAdmin" index="/admin/team">团队管理</el-menu-item>
         <el-menu-item v-if="isAdmin" index="/admin/subjects">分类管理</el-menu-item>

@@ -151,6 +151,9 @@
           :closable="false"
           :title="'驳回原因：' + detail.rejectReason"
         />
+        <div v-if="detail.status === 'approved'" class="d-actions">
+          <el-button type="primary" plain @click="variantVisible = true">基于此题生成变式题</el-button>
+        </div>
       </div>
     </el-drawer>
 
@@ -209,6 +212,8 @@
         <el-button type="primary" :loading="saving" @click="saveEdit">保存</el-button>
       </template>
     </el-dialog>
+
+    <VariantDialog v-model="variantVisible" :question="detail" @submitted="onVariantSubmitted" />
   </div>
 </template>
 
@@ -216,6 +221,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import SubjectTreeSelect from '@/components/SubjectTreeSelect.vue'
+import VariantDialog from '@/components/VariantDialog.vue'
 import { getSubjectTree } from '@/api/modules/subject'
 import type { SubjectNode } from '@/api/modules/subject'
 import {
@@ -333,9 +339,14 @@ function resetQuery() {
 // ---------- 详情 ----------
 const detailVisible = ref(false)
 const detail = ref<QuestionVO | null>(null)
+const variantVisible = ref(false)
 async function openDetail(row: QuestionVO) {
   detail.value = await getQuestion(row.id)
   detailVisible.value = true
+}
+function onVariantSubmitted() {
+  ElMessage.success('变式题已提交，可在「我的题目」查看审核状态')
+  load()
 }
 
 // ---------- 上下架 ----------
@@ -513,6 +524,10 @@ onMounted(async () => {
     }
 
     .reject-alert {
+      margin-top: 16px;
+    }
+
+    .d-actions {
       margin-top: 16px;
     }
   }

@@ -1,5 +1,5 @@
 import axios from 'axios'
-import type { AxiosRequestConfig } from 'axios'
+import type { AxiosRequestConfig, AxiosResponse } from 'axios'
 import { ElMessage } from 'element-plus'
 
 /** 后端统一响应结构（约束规范 §2.2） */
@@ -49,8 +49,8 @@ request.interceptors.response.use(
       }
       return Promise.reject(new Error(res.message || `业务错误码 ${res.code}`))
     }
-    // 解包：调用方直接拿到 data
-    return res.data
+    // 解包：调用方直接拿到 data（类型由 get/post 等包装函数负责）
+    return res.data as unknown as AxiosResponse
   },
   (error) => {
     // HTTP 错误（4xx/5xx）时后端仍返回 Result JSON，优先展示后端 message

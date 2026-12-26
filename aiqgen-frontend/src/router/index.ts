@@ -44,6 +44,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '题库管理' }
       },
       {
+        path: 'teacher/papers',
+        name: 'TeacherPapers',
+        component: () => import('@/views/teacher/papers/index.vue'),
+        meta: { title: '试卷管理' }
+      },
+      {
         path: 'profile',
         name: 'Profile',
         component: () => import('@/views/profile/index.vue'),

@@ -60,6 +60,16 @@ export function generateQuestions(data: {
   return post<GenerateResponse>('/generate/questions', data)
 }
 
+/** 基于题库原题生成变式题（同考点、不同情境） */
+export function generateVariants(data: {
+  questionId: string
+  count: number
+  difficulty?: string
+  requirement?: string
+}): Promise<GenerateResponse> {
+  return post<GenerateResponse>('/generate/variants', data)
+}
+
 /** 保存草稿（整批） */
 export function saveDraft(recordId: string, questions: Partial<DraftQuestionDTO>[]): Promise<void> {
   return put<void>(`/generate/drafts/${recordId}`, { questions })

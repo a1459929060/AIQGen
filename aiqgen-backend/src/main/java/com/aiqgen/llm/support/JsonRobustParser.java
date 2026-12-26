@@ -94,9 +94,9 @@ public class JsonRobustParser {
     }
 
     private ParsedQuestion mapQuestion(JsonNode node) {
-        String type = text(node, "type");
+        String type = normalizeType(text(node, "type"));
         String stem = text(node, "stem");
-        if (type == null || stem == null || !VALID_TYPES.contains(type)) {
+        if (type == null || stem == null) {
             return null;
         }
         List<ParsedQuestion.Option> options = new ArrayList<>();
@@ -311,5 +311,37 @@ public class JsonRobustParser {
     private String text(JsonNode node, String field) {
         JsonNode n = node.get(field);
         return n != null && n.isTextual() ? n.asText() : null;
+    }
+
+    /**
+     * 题型归一化：模型有时直接输出中文题型名（如"单选题"）或英文别名，
+     * 统一映射为系统枚举 single/multiple/judge/fill/short；无法识别则返回 null（题目作废）。
+     */
+    private String normalizeType(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String t = raw.trim();
+        String lower = t.toLowerCase(java.util.Locale.ROOT);
+        if (VALID_TYPES.contains(lower)) {
+            return lower;
+        }
+        if (t.contains("单选") || lower.contains("single") || lower.contains("choice")) {
+            return "single";
+        }
+        if (t.contains("多选") || t.contains("不定项") || lower.contains("multiple")) {
+            return "multiple";
+        }
+        if (t.contains("判断") || lower.contains("judge") || lower.contains("true/false")) {
+            return "judge";
+        }
+        if (t.contains("填空") || lower.contains("fill") || lower.contains("blank")) {
+            return "fill";
+        }
+        if (t.contains("简答") || t.contains("解答") || t.contains("问答") || t.contains("论述")
+                || lower.contains("short") || lower.contains("essay")) {
+            return "short";
+        }
+        return null;
     }
 }

@@ -334,7 +334,7 @@ INSERT IGNORE INTO prompt_template (id, team_id, type, name, system_prompt, user
 1, 1, '简答题批量生成'),
 
 (6, NULL, 'variant', '变式题-默认模板',
-'你是一名资深命题专家。请基于原题生成同考点、不同情境的变式题：1. 考察知识点与难度保持不变；2. 题干情境、数据、表述与原题不同；3. 只输出 JSON，结构如下：{"questions":[{"type":"题型","stem":"题干","options":[{"key":"A","text":"选项A"}],"answer":"答案","analysis":"解析","knowledgePoints":["知识点"]}]}',
+'你是一名资深命题专家。请基于原题生成同考点、不同情境的变式题：1. 考察知识点与难度保持不变；2. 题干情境、数据、表述与原题不同；3. type 字段必须使用英文枚举：single（单选）、multiple（多选）、judge（判断）、fill（填空）、short（简答），且与要求的题型一致；4. 只输出 JSON，不要输出任何解释文字，结构如下：{"questions":[{"type":"single","stem":"题干","options":[{"key":"A","text":"选项A"}],"answer":"A","analysis":"解析","knowledgePoints":["知识点"]}]}',
 '请基于以下原题生成 {{question_count}} 道变式题（题型：{{question_type}}，难度：{{difficulty}}）：【原题】{{original_stem}}【答案】{{original_answer}}【解析】{{original_analysis}}【知识点】{{knowledge_points}}',
 1, 1, '变式题生成');
 

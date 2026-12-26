@@ -5,8 +5,8 @@
         <el-table-column prop="id" label="记录ID" width="90" />
         <el-table-column prop="businessType" label="类型" width="110">
           <template #default="{ row }">
-            <el-tag size="small" :type="row.businessType === 'generate' ? 'primary' : 'warning'">
-              {{ row.businessType === 'generate' ? '批量生成' : '单题重生成' }}
+            <el-tag size="small" :type="row.businessType === 'generate' ? 'primary' : row.businessType === 'variant' ? 'success' : 'warning'">
+              {{ businessLabel(row.businessType) }}
             </el-tag>
           </template>
         </el-table-column>
@@ -14,7 +14,7 @@
           <template #default="{ row }">
             成功 {{ row.successCount }} / {{ row.questionCount }}
             <el-tag size="small" :type="row.status === 'success' ? 'success' : row.status === 'partial' ? 'warning' : 'danger'">
-              {{ { success: '成功', partial: '部分成功', fail: '失败' }[row.status] }}
+              {{ statusLabel(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
@@ -41,10 +41,10 @@
 
     <el-drawer v-model="detailVisible" title="生成记录详情" size="60%">
       <el-descriptions :column="2" border class="desc">
-        <el-descriptions-item label="类型">{{ detail?.businessType }}</el-descriptions-item>
+        <el-descriptions-item label="类型">{{ detail ? businessLabel(detail.businessType) : '' }}</el-descriptions-item>
         <el-descriptions-item label="模型">{{ detail?.model }}</el-descriptions-item>
         <el-descriptions-item label="结果">
-          成功 {{ detail?.successCount }} / {{ detail?.questionCount }}（{{ detail?.status }}）
+          成功 {{ detail?.successCount }} / {{ detail?.questionCount }}（{{ detail ? statusLabel(detail.status) : '' }}）
         </el-descriptions-item>
         <el-descriptions-item label="耗时">{{ detail?.durationMs }}ms</el-descriptions-item>
       </el-descriptions>
@@ -81,6 +81,12 @@ const detail = ref<RecordDetailVO | null>(null)
 
 function typeLabel(t: string) {
   return QUESTION_TYPES.find((x) => x.value === t)?.label || t
+}
+function businessLabel(t: string) {
+  return ({ generate: '批量生成', regenerate: '单题重生成', variant: '变式出题' } as Record<string, string>)[t] || t
+}
+function statusLabel(s: string) {
+  return ({ success: '成功', partial: '部分成功', fail: '失败' } as Record<string, string>)[s] || s
 }
 
 async function load() {
