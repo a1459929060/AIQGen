@@ -44,3 +44,9 @@ aiqgen:
     # HS256 密钥（>=32 字节）；生产用 JWT_SECRET 环境变量覆盖
     secret: ${JWT_SECRET:aiqgen-dev-secret-0123456789-abcdefghijklmnopqrstuvwxyz}
     expire-minutes: ${JWT_EXPIRE_MINUTES:1440}
+  crypto:
+    # apiKey AES-GCM 加密密钥（>=32 字节）；生产用 CRYPTO_SECRET 环境变量覆盖
+    secret: ${CRYPTO_SECRET:aiqgen-crypto-secret-0123456789-abcdefghijkl}
+  llm:
+    # true 时不调用真实大模型，返回本地假数据（开发/演示用）
+    mock: ${LLM_MOCK:false}

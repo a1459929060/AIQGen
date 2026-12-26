@@ -26,6 +26,18 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '知识点浏览' }
       },
       {
+        path: 'teacher/generate',
+        name: 'TeacherGenerate',
+        component: () => import('@/views/teacher/generate/index.vue'),
+        meta: { title: 'AI 出题' }
+      },
+      {
+        path: 'teacher/records',
+        name: 'TeacherRecords',
+        component: () => import('@/views/teacher/records/index.vue'),
+        meta: { title: '生成记录' }
+      },
+      {
         path: 'profile',
         name: 'Profile',
         component: () => import('@/views/profile/index.vue'),
@@ -42,6 +54,18 @@ const routes: RouteRecordRaw[] = [
         name: 'AdminSubjects',
         component: () => import('@/views/admin/subjects/index.vue'),
         meta: { title: '分类管理', adminOnly: true }
+      },
+      {
+        path: 'admin/llm',
+        name: 'AdminLlm',
+        component: () => import('@/views/admin/llm/index.vue'),
+        meta: { title: '模型配置', adminOnly: true }
+      },
+      {
+        path: 'admin/templates',
+        name: 'AdminTemplates',
+        component: () => import('@/views/admin/templates/index.vue'),
+        meta: { title: '提示词模板', adminOnly: true }
       }
     ]
   },
