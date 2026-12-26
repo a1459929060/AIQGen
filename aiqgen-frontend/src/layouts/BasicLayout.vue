@@ -10,8 +10,10 @@
         :ellipsis="false"
       >
         <el-menu-item index="/">首页</el-menu-item>
+        <el-menu-item index="/teacher/subjects">知识点浏览</el-menu-item>
         <el-menu-item index="/profile">个人中心</el-menu-item>
         <el-menu-item v-if="isAdmin" index="/admin/team">团队管理</el-menu-item>
+        <el-menu-item v-if="isAdmin" index="/admin/subjects">分类管理</el-menu-item>
       </el-menu>
       <div class="user">
         <el-dropdown @command="onCommand">

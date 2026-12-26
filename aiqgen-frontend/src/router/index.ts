@@ -20,6 +20,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '首页' }
       },
       {
+        path: 'teacher/subjects',
+        name: 'TeacherSubjects',
+        component: () => import('@/views/teacher/subjects/index.vue'),
+        meta: { title: '知识点浏览' }
+      },
+      {
         path: 'profile',
         name: 'Profile',
         component: () => import('@/views/profile/index.vue'),
@@ -30,6 +36,12 @@ const routes: RouteRecordRaw[] = [
         name: 'AdminTeam',
         component: () => import('@/views/admin/team/index.vue'),
         meta: { title: '团队管理', adminOnly: true }
+      },
+      {
+        path: 'admin/subjects',
+        name: 'AdminSubjects',
+        component: () => import('@/views/admin/subjects/index.vue'),
+        meta: { title: '分类管理', adminOnly: true }
       }
     ]
   },
