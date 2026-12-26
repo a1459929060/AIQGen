@@ -27,7 +27,7 @@
           </el-col>
         </el-row>
         <el-form-item label="知识点">
-          <SubjectTreeSelect v-model="form.knowledgePointIds" :max-count="5" placeholder="选择 1~5 个知识点" />
+          <SubjectTreeSelect v-model="form.knowledgePointIds" :max-count="5" :subject-id="form.subjectId" placeholder="选择 1~5 个知识点（仅显示所选学科）" />
         </el-form-item>
         <el-row :gutter="16">
           <el-col :span="8">
@@ -221,6 +221,8 @@ function toggleAnswer(q: DraftQuestionDTO, key: string, v: boolean) {
 
 function onSubjectChange() {
   form.chapterId = ''
+  // 切换学科后清空已选知识点（不同学科的知识点不通用，避免"选物理却带数学知识点"）
+  form.knowledgePointIds = []
 }
 
 watch(

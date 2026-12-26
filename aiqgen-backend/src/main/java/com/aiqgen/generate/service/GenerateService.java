@@ -79,7 +79,7 @@ public class GenerateService {
                 throw new BizException(ErrorCode.PARAM_ERROR, "章节与学科不匹配");
             }
         }
-        List<KnowledgePoint> kps = validateKnowledgePoints(req.getKnowledgePointIds());
+        List<KnowledgePoint> kps = validateKnowledgePoints(req.getKnowledgePointIds(), subject.getId());
 
         // 2. 配额
         llmConfigService.checkQuota(me.getTeamId());
@@ -264,7 +264,7 @@ public class GenerateService {
             update.setDifficulty(q.getDifficulty());
             update.setScore(q.getScore());
             if (q.getKnowledgePointIds() != null && !q.getKnowledgePointIds().isEmpty()) {
-                validateKnowledgePoints(q.getKnowledgePointIds());
+                validateKnowledgePoints(q.getKnowledgePointIds(), draft.getSubjectId());
                 update.setKnowledgePointIds(writeJson(q.getKnowledgePointIds()));
             }
             draftMapper.updateById(update);
@@ -381,7 +381,8 @@ public class GenerateService {
         return s;
     }
 
-    private List<KnowledgePoint> validateKnowledgePoints(List<Long> kpIds) {
+    /** 知识点校验：数量 1~5、存在、可见、且必须属于所选学科 */
+    private List<KnowledgePoint> validateKnowledgePoints(List<Long> kpIds, Long subjectId) {
         if (kpIds == null || kpIds.isEmpty() || kpIds.size() > 5) {
             throw new BizException(ErrorCode.PARAM_ERROR, "知识点数量需为 1~5 个");
         }
@@ -389,10 +390,14 @@ public class GenerateService {
         if (kps.size() != kpIds.stream().distinct().count()) {
             throw new BizException(ErrorCode.PARAM_ERROR, "存在无效的知识点");
         }
-        // 可见性校验：所属学科必须可见
-        List<Long> subjectIds = kps.stream().map(KnowledgePoint::getSubjectId).distinct().toList();
-        for (Long sid : subjectIds) {
-            mustVisibleSubject(sid);
+        for (KnowledgePoint kp : kps) {
+            if (subjectId != null && !subjectId.equals(kp.getSubjectId())) {
+                Subject s = subjectMapper.selectById(kp.getSubjectId());
+                throw new BizException(ErrorCode.PARAM_ERROR,
+                        "所选知识点「" + kp.getName() + "」属于学科「" + (s == null ? "未知" : s.getName())
+                                + "」，与所选学科不匹配，请重新选择");
+            }
+            mustVisibleSubject(kp.getSubjectId());
         }
         return kps;
     }

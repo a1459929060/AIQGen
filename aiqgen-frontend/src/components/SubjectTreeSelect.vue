@@ -25,14 +25,16 @@ import type { SubjectNode } from '@/api/modules/subject'
 /**
  * 学科→章节→知识点 级联多选（出题知识点约束，上限 maxCount 个）
  * v-model: string[]（知识点 id 列表）
+ * subjectId：传入时仅展示该学科的知识点（防止跨学科误选）
  */
 const props = withDefaults(
   defineProps<{
     modelValue?: string[]
     maxCount?: number
     placeholder?: string
+    subjectId?: string
   }>(),
-  { modelValue: () => [], maxCount: 5, placeholder: '请选择知识点（可多选）' }
+  { modelValue: () => [], maxCount: 5, placeholder: '请选择知识点（可多选）', subjectId: '' }
 )
 
 const emit = defineEmits<{
@@ -41,13 +43,18 @@ const emit = defineEmits<{
 
 const selected = ref<string[]>([...props.modelValue])
 
-const treeData = ref<SubjectNode[]>([])
+const fullTree = ref<SubjectNode[]>([])
 const treeProps = { value: 'id', label: 'name', children: 'chapters' }
+
+const treeData = computed(() => {
+  if (!props.subjectId) return fullTree.value
+  return fullTree.value.filter((s) => s.id === props.subjectId)
+})
 
 const placeholder = computed(() => props.placeholder)
 
 onMounted(async () => {
-  treeData.value = await getSubjectTree()
+  fullTree.value = await getSubjectTree()
 })
 
 function onChange(value: string[]) {

@@ -34,17 +34,30 @@ public class JsonRobustParser {
         // 1. 直接解析
         ParseResult r = tryParseQuestions(input);
         if (r != null) return r;
-        // 2. 剥离 markdown 代码围栏
+        // 2. 若整体是一个 JSON 字符串（模型把 JSON 作为字符串值返回），解码一次再解析
+        String decoded = decodeStringWrapper(input);
+        if (decoded != null) {
+            r = tryParseQuestions(decoded);
+            if (r != null) return r;
+        }
+        // 3. 模型常见问题：换行/制表符被写成字面量 \n、\t（非法 JSON），反转义后再解析
+        String unescaped = unescapeWhitespace(input);
+        if (!unescaped.equals(input)) {
+            r = tryParseQuestions(unescaped);
+            if (r != null) return r;
+            input = unescaped;
+        }
+        // 4. 剥离 markdown 代码围栏
         r = tryParseQuestions(stripCodeFence(input));
         if (r != null) return r;
-        // 3. 截取括号块
+        // 5. 截取括号块
         String block = extractBlock(input);
         r = tryParseQuestions(block);
         if (r != null) return r;
-        // 4. 修复截断 JSON 再解析
+        // 6. 修复截断 JSON 再解析
         r = tryParseQuestions(repairJson(block));
         if (r != null) return r;
-        // 5. 正则兜底
+        // 7. 正则兜底
         r = regexExtract(input);
         if (r != null) return r;
         return ParseResult.fail(requestedCount, "模型输出无法解析为题目 JSON");
@@ -73,9 +86,7 @@ public class JsonRobustParser {
                     list.add(q);
                 }
             }
-            if (list.isEmpty()) {
-                return null;
-            }
+            // JSON 结构解析成功即返回（哪怕有效题目为 0），不再落入正则兜底
             return new ParseResult(list, list.size(), 0, null);
         } catch (Exception e) {
             return null;
@@ -129,9 +140,11 @@ public class JsonRobustParser {
         }
         switch (type) {
             case "single": {
-                if (node.isTextual()) return node.asText().trim();
-                if (node.isArray() && node.size() > 0 && node.get(0).isTextual()) return node.get(0).asText().trim();
-                return null;
+                String s;
+                if (node.isTextual()) s = node.asText().trim();
+                else if (node.isArray() && node.size() > 0 && node.get(0).isTextual()) s = node.get(0).asText().trim();
+                else return null;
+                return s.isBlank() ? null : s;
             }
             case "multiple": {
                 List<String> list = new ArrayList<>();
@@ -170,12 +183,37 @@ public class JsonRobustParser {
                 return list.isEmpty() ? null : list;
             }
             case "short":
-            default:
-                return node.isTextual() ? node.asText().trim() : node.toString();
+            default: {
+                String s = node.isTextual() ? node.asText().trim() : null;
+                if (s == null || s.isBlank()) {
+                    return null;
+                }
+                return s;
+            }
         }
     }
 
     // ---------------- 文本预处理 ----------------
+
+    /** 整体是 JSON 字符串（首尾为双引号）时解码一次；否则返回 null */
+    private String decodeStringWrapper(String text) {
+        if (text.length() >= 2 && text.startsWith("\"") && text.endsWith("\"")) {
+            try {
+                return objectMapper.readValue(text, String.class);
+            } catch (Exception e) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /** 反转义字面量 \n、\t、\r（模型把换行写成两个字符导致的非法 JSON） */
+    private String unescapeWhitespace(String text) {
+        return text
+                .replace("\\r\\n", "\n")
+                .replace("\\n", "\n")
+                .replace("\\t", "\t");
+    }
 
     private String stripCodeFence(String text) {
         String t = text.trim();
