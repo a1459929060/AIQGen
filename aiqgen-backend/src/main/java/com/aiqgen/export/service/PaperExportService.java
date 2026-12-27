@@ -10,6 +10,7 @@ import org.apache.poi.xwpf.usermodel.ParagraphAlignment;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.apache.poi.xwpf.usermodel.XWPFRun;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
@@ -33,6 +34,10 @@ public class PaperExportService {
     private static final String[] CN_NUM = {"一", "二", "三", "四", "五", "六"};
     private static final Map<String, String> TYPE_CN = Map.of(
             "single", "单项选择题", "multiple", "多项选择题", "judge", "判断题", "fill", "填空题", "short", "简答题");
+
+    /** PDF 导出中文字体路径（默认 Windows 黑体；Docker/Linux 用 EXPORT_FONT_PATH 覆盖） */
+    @Value("${aiqgen.export.font-path:C:/Windows/Fonts/simhei.ttf}")
+    private String fontPath;
 
     // ==================== Word ====================
 
@@ -110,9 +115,9 @@ public class PaperExportService {
     // ==================== PDF ====================
 
     public byte[] exportPdf(PaperDetailVO paper, boolean includeAnswer) {
-        File font = new File("C:/Windows/Fonts/simhei.ttf");
+        File font = new File(fontPath);
         if (!font.exists()) {
-            throw new BizException(ErrorCode.SYSTEM_ERROR, "未找到中文字体文件 C:/Windows/Fonts/simhei.ttf，无法导出 PDF");
+            throw new BizException(ErrorCode.SYSTEM_ERROR, "未找到中文字体文件 " + fontPath + "，无法导出 PDF");
         }
         try {
             String html = buildHtml(paper, includeAnswer);

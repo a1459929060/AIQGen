@@ -8,7 +8,8 @@ def test_llm_config_masked_and_admin_only():
     resp = admin["api"].get("/admin/llm/config")
     if resp.status_code == 200:
         data = assert_ok(resp)
-        assert data["apiKeyMasked"] == "****"
+        # 未配置 apiKey 时字段会被 Jackson(non_null) 省略；配置后只返回掩码
+        assert data.get("apiKeyMasked") in (None, "****")
         assert data["dailyQuota"] >= 0
         assert data["model"]
     else:

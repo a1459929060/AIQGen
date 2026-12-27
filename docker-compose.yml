@@ -42,7 +42,11 @@ services:
       JWT_SECRET: ${JWT_SECRET:-aiqgen-jwt-secret-0123456789-abcdefghijklmnopqrstuvwxyz}
       CRYPTO_SECRET: ${CRYPTO_SECRET:-aiqgen-crypto-secret-0123456789-abcdefghijkl}
       LLM_MOCK: ${LLM_MOCK:-false}
+      EXPORT_FONT_PATH: /fonts/simhei.ttf
       TZ: Asia/Shanghai
+    volumes:
+      # 挂载中文字体供 PDF 导出使用（宿主机字体路径可用 EXPORT_FONT_HOST_PATH 覆盖）
+      - ${EXPORT_FONT_HOST_PATH:-C:/Windows/Fonts/simhei.ttf}:/fonts/simhei.ttf:ro
     ports:
       - "${BACKEND_PORT:-18080}:8080"
     depends_on:

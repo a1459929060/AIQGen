@@ -50,3 +50,6 @@ aiqgen:
   llm:
     # true 时不调用真实大模型，返回本地假数据（开发/演示用）
     mock: ${LLM_MOCK:false}
+  export:
+    # PDF 导出中文字体路径（默认 Windows 黑体；Docker 用 EXPORT_FONT_PATH 覆盖）
+    font-path: ${EXPORT_FONT_PATH:C:/Windows/Fonts/simhei.ttf}

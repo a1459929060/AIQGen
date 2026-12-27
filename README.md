@@ -95,6 +95,5 @@ docker compose up -d --build
 - [x] P4 题库管理与审核流
 - [x] P5 变式出题 / 智能组卷 / 试卷导出
 - [x] P6 统计看板 / 调用日志 / 配额配置
-- [x] P7 测试工程（Python pytest 接口测试 18 项 + Python Playwright E2E 3 项，见 [tests/README.md](tests/README.md)）
-- [ ] P7 部署（生产构建 / Docker / Nginx，可选）
+- [x] P7 测试与部署（Python pytest/Playwright 测试工程 + Docker Compose 一键部署，验证通过）
 - [ ] P8 微信小程序端
