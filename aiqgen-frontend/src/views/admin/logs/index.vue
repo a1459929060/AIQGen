@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="logs-page">
     <el-card class="card" shadow="never" header="大模型调用日志">
       <el-form :inline="true">
@@ -142,7 +142,7 @@ onMounted(load)
 <style scoped lang="scss">
 .logs-page {
   .card {
-    max-width: 1180px;
+    width: 100%;
   }
 
   .pagination {

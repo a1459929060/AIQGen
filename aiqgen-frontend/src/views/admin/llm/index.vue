@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="llm-config">
     <el-card class="card" shadow="never" header="大模型接口配置">
       <el-alert
@@ -124,7 +124,7 @@ onMounted(load)
 <style scoped lang="scss">
 .llm-config {
   .card {
-    max-width: 720px;
+    width: 100%;
   }
 
   .tip {

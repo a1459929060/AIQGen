@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="subjects">
     <el-card class="card" shadow="never" header="学科知识点浏览">
       <el-alert
@@ -71,7 +71,7 @@ onMounted(async () => {
   flex-direction: column;
 
   .card {
-    max-width: 860px;
+    width: 100%;
   }
 
   .tip {

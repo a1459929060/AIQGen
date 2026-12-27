@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="generate-page">
     <!-- 参数表单 -->
     <el-card class="card" shadow="never" header="生成参数">
@@ -339,11 +339,11 @@ onMounted(async () => {
   gap: 16px;
 
   .card {
-    max-width: 960px;
+    width: 100%;
   }
 
   .param-form {
-    max-width: 860px;
+    width: 100%;
   }
 
   .gen-tip {

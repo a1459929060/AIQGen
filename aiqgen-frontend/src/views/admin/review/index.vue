@@ -110,6 +110,12 @@
           :title="'驳回原因：' + detail.rejectReason"
         />
       </div>
+      <template #footer>
+        <div v-if="detail && detail.status === 'pending'" class="review-footer">
+          <el-button type="success" :loading="reviewing" @click="drawerApprove">通过</el-button>
+          <el-button type="danger" :loading="reviewing" @click="drawerReject">驳回</el-button>
+        </div>
+      </template>
     </el-drawer>
   </div>
 </template>
@@ -175,9 +181,60 @@ function search() {
 
 const detailVisible = ref(false)
 const detail = ref<QuestionVO | null>(null)
+const reviewing = ref(false)
 async function openDetail(row: QuestionVO) {
   detail.value = await getQuestion(row.id)
   detailVisible.value = true
+}
+
+/** 审核后自动打开下一条待审核题目（没有则关闭抽屉） */
+async function openNextPending() {
+  await load()
+  // 当前页被审空时回退一页
+  if (!list.value.length && query.page > 1) {
+    query.page -= 1
+    await load()
+  }
+  const next = list.value.find((q) => q.status === 'pending')
+  if (next) {
+    await openDetail(next)
+  } else {
+    detailVisible.value = false
+    ElMessage.success('审核完成，已没有待审核题目')
+  }
+}
+
+async function drawerApprove() {
+  if (!detail.value) return
+  const ok = await ElMessageBox.confirm('审核通过后题目将进入正式题库并上架，确认通过？', '审核通过', { type: 'success' }).catch(() => false)
+  if (!ok) return
+  reviewing.value = true
+  try {
+    await reviewQuestion(detail.value.id, 'approve')
+    ElMessage.success('已通过，正在打开下一题')
+    await openNextPending()
+  } finally {
+    reviewing.value = false
+  }
+}
+
+async function drawerReject() {
+  if (!detail.value) return
+  const { value } = await ElMessageBox.prompt('请填写驳回原因（教师将看到该原因）', '驳回试题', {
+    inputPlaceholder: '例如：选项表述不严谨 / 解析有误 / 超出考纲',
+    confirmButtonText: '确认驳回',
+    cancelButtonText: '取消',
+    inputValidator: (v) => (v && v.trim() ? true : '驳回原因不能为空')
+  }).catch(() => ({ value: null }))
+  if (value === null) return
+  reviewing.value = true
+  try {
+    await reviewQuestion(detail.value.id, 'reject', value.trim())
+    ElMessage.success('已驳回，正在打开下一题')
+    await openNextPending()
+  } finally {
+    reviewing.value = false
+  }
 }
 
 async function approve(row: QuestionVO) {
@@ -211,7 +268,7 @@ onMounted(async () => {
 <style scoped lang="scss">
 .review-page {
   .card {
-    max-width: 1180px;
+    width: 100%;
   }
 
   .filters {
@@ -265,6 +322,12 @@ onMounted(async () => {
     .reject-alert {
       margin-top: 16px;
     }
+  }
+
+  .review-footer {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
   }
 }
 </style>

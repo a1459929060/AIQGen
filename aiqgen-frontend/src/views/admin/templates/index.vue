@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="templates">
     <el-card class="card" shadow="never">
       <template #header>
@@ -256,7 +256,7 @@ onMounted(load)
 <style scoped lang="scss">
 .templates {
   .card {
-    max-width: 960px;
+    width: 100%;
   }
 
   .header {

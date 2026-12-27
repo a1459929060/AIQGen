@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="team-admin">
     <!-- 团队信息 -->
     <el-card class="card" shadow="never" header="团队信息">
@@ -320,7 +320,7 @@ onMounted(async () => {
   gap: 16px;
 
   .card {
-    max-width: 960px;
+    width: 100%;
   }
 
   .member-header {

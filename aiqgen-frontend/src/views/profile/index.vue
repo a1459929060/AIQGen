@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="profile">
     <el-card class="card" shadow="never" header="基本资料">
       <el-form ref="profileFormRef" :model="profileForm" :rules="profileRules" label-width="90px">
@@ -108,7 +108,7 @@ async function savePassword() {
   gap: 16px;
 
   .card {
-    max-width: 640px;
+    width: 100%;
   }
 }
 </style>

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="papers-page">
     <el-card class="card" shadow="never">
       <template #header>
@@ -500,7 +500,7 @@ onMounted(async () => {
 <style scoped lang="scss">
 .papers-page {
   .card {
-    max-width: 1180px;
+    width: 100%;
   }
 
   .header {

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="stats-page">
     <div v-loading="loading">
       <!-- 用户 -->
@@ -162,7 +162,7 @@ onMounted(async () => {
 
 <style scoped lang="scss">
 .stats-page {
-  max-width: 1180px;
+  width: 100%;
 
   .section {
     margin-bottom: 16px;

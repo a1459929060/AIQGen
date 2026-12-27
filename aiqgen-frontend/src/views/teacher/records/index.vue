@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="records">
     <el-card class="card" shadow="never" header="我的生成记录">
       <el-table :data="records" v-loading="loading">
@@ -111,7 +111,7 @@ onMounted(load)
 <style scoped lang="scss">
 .records {
   .card {
-    max-width: 960px;
+    width: 100%;
   }
 
   .pagination {

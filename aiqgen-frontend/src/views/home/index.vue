@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="home">
     <!-- 欢迎卡片 -->
     <el-card class="card" shadow="never">
@@ -71,7 +71,7 @@ async function checkHealth() {
   gap: 16px;
 
   .card {
-    max-width: 860px;
+    width: 100%;
   }
 
   .tips {
