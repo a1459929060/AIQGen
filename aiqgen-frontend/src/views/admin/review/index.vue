@@ -112,8 +112,8 @@
       </div>
       <template #footer>
         <div v-if="detail && detail.status === 'pending'" class="review-footer">
-          <el-button type="success" :loading="reviewing" @click="drawerApprove">通过</el-button>
           <el-button type="danger" :loading="reviewing" @click="drawerReject">驳回</el-button>
+          <el-button type="success" :loading="reviewing" @click="drawerApprove">通过</el-button>
         </div>
       </template>
     </el-drawer>
