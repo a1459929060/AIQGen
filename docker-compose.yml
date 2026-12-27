@@ -30,6 +30,7 @@ services:
   backend:
     build:
       context: ./aiqgen-backend
+    image: aiqgen-backend:latest
     container_name: aiqgen-backend
     restart: unless-stopped
     environment:
@@ -53,7 +54,7 @@ services:
       mysql:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/health"]
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/api/health > /dev/null || wget -q -O /dev/null http://127.0.0.1:8080/api/health"]
       interval: 10s
       timeout: 5s
       retries: 30
@@ -61,6 +62,7 @@ services:
   frontend:
     build:
       context: ./aiqgen-frontend
+    image: aiqgen-frontend:latest
     container_name: aiqgen-frontend
     restart: unless-stopped
     ports:
