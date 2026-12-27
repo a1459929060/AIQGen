@@ -62,6 +62,16 @@ npm run dev
 # 访问: http://127.0.0.1:5173/
 ```
 
+### 4. Docker 一键部署（测试环境）
+
+```bash
+cp .env.example .env   # 可选，按需修改端口/密码
+docker compose up -d --build
+# 页面入口: http://localhost/   后端: http://localhost:18080/api/health
+```
+
+详见 [docs/07-部署文档.md](docs/07-部署文档.md)。
+
 ## 开发文档
 
 | 文档 | 说明 |
