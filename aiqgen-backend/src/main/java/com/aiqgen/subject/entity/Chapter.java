@@ -8,7 +8,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 章节（归属学科；无 team_id，经学科归属判定空间）
+ * 章节（归属学科；team_id 为空 = 平台公共只读，非空 = 所属空间私有）
  */
 @Data
 @TableName("chapter")
@@ -16,6 +16,8 @@ public class Chapter {
 
     @TableId(type = IdType.AUTO)
     private Long id;
+
+    private Long teamId;
 
     private Long subjectId;
 

@@ -110,6 +110,9 @@ public class PaperService {
                 if (!kp.getSubjectId().equals(req.getSubjectId())) {
                     throw new BizException(ErrorCode.PARAM_ERROR, "知识点「" + kp.getName() + "」不属于所选学科");
                 }
+                if (kp.getTeamId() != null && !kp.getTeamId().equals(me.getTeamId())) {
+                    throw new BizException(ErrorCode.PARAM_ERROR, "存在无效的知识点");
+                }
             }
         }
         // 难度比例

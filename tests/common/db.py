@@ -181,7 +181,21 @@ def cleanup_team(team_id: int) -> None:
                 "DELETE FROM question_knowledge WHERE question_id IN (SELECT id FROM question WHERE team_id = %s)",
                 (team_id,),
             )
-            for table in ("ai_draft", "generate_record", "llm_call_log", "paper", "question", "sys_user"):
+            cur.execute(
+                "DELETE FROM question_knowledge WHERE knowledge_point_id IN (SELECT id FROM knowledge_point WHERE team_id = %s)",
+                (team_id,),
+            )
+            for table in (
+                "ai_draft",
+                "generate_record",
+                "llm_call_log",
+                "paper",
+                "question",
+                "sys_user",
+                "knowledge_point",
+                "chapter",
+                "subject",
+            ):
                 cur.execute(f"DELETE FROM {table} WHERE team_id = %s", (team_id,))
             try:
                 cur.execute("DELETE FROM llm_quota_usage WHERE team_id = %s", (team_id,))

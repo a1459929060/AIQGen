@@ -1,6 +1,14 @@
 <template>
   <div class="subject-admin">
-    <!-- 学科列 -->
+    <el-alert
+      class="scope-tip"
+      type="info"
+      :closable="false"
+      show-icon
+      title="平台公共分类为只读；在学科下新增的章节、在章节下新增的知识点会自动归属本空间（私有），可编辑和删除；也可先通过「新增学科」创建本空间自己的学科。"
+    />
+    <div class="cols">
+      <!-- 学科列 -->
     <el-card class="col" shadow="never">
       <template #header>
         <div class="col-header">
@@ -55,7 +63,7 @@
           <el-button
             type="primary"
             size="small"
-            :disabled="!currentSubject || currentSubject.scope === 'platform'"
+            :disabled="!currentSubject"
             @click="openCreateChapter"
           >
             新增章节
@@ -94,7 +102,7 @@
           <el-button
             type="primary"
             size="small"
-            :disabled="!currentChapter || currentChapter.scope === 'platform'"
+            :disabled="!currentChapter"
             @click="openCreateKp"
           >
             新增知识点
@@ -119,6 +127,7 @@
         <el-empty v-if="!currentChapter" description="请先选择章节" :image-size="60" />
       </div>
     </el-card>
+    </div>
 
     <!-- 名称编辑弹窗（学科/章节/知识点通用） -->
     <el-dialog v-model="dialogVisible" :title="dialogTitle" width="420px">
@@ -358,11 +367,18 @@ onMounted(loadSubjects)
 <style scoped lang="scss">
 .subject-admin {
   display: flex;
+  flex-direction: column;
   gap: 16px;
-  align-items: flex-start;
+
+  .cols {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
 
   .col {
-    width: 340px;
+    flex: 1;
+    min-width: 0;
   }
 
   .col-header {

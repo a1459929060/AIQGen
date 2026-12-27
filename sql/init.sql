@@ -69,6 +69,7 @@ CREATE TABLE IF NOT EXISTS subject (
 -- ---------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS chapter (
   id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  team_id    BIGINT UNSIGNED DEFAULT NULL COMMENT '所属空间id（NULL=平台公共只读 / 非空=空间私有）',
   subject_id BIGINT UNSIGNED NOT NULL COMMENT '所属学科id',
   name       VARCHAR(100) NOT NULL COMMENT '章节名称',
   sort       INT NOT NULL DEFAULT 0 COMMENT '排序（升序）',
@@ -82,6 +83,7 @@ CREATE TABLE IF NOT EXISTS chapter (
 -- ---------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS knowledge_point (
   id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  team_id     BIGINT UNSIGNED DEFAULT NULL COMMENT '所属空间id（NULL=平台公共只读 / 非空=空间私有）',
   chapter_id  BIGINT UNSIGNED NOT NULL COMMENT '所属章节id',
   subject_id  BIGINT UNSIGNED NOT NULL COMMENT '所属学科id（冗余，便于题库按学科过滤）',
   name        VARCHAR(100) NOT NULL COMMENT '知识点名称',
@@ -495,3 +497,26 @@ INSERT IGNORE INTO knowledge_point (id, chapter_id, subject_id, name, descriptio
 (74, 30, 11, '流程与设计', '流程的组成与优化', 2),
 (75, 31, 11, '系统与设计', '系统的特性与优化', 1),
 (76, 31, 11, '控制与设计', '开环与闭环控制', 2);
+
+-- =============================================================
+-- 兼容旧库迁移：为 chapter / knowledge_point 增加 team_id 列
+-- （NULL=平台公共只读；非空=所属空间私有，允许在平台学科/章节下添加本空间私有章节/知识点）
+-- MySQL 8 无 ADD COLUMN IF NOT EXISTS，这里用 information_schema 判断后动态执行
+-- =============================================================
+SET @has_chapter_team := (SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'chapter' AND COLUMN_NAME = 'team_id');
+SET @sql_chapter_team := IF(@has_chapter_team = 0,
+  'ALTER TABLE chapter ADD COLUMN team_id BIGINT UNSIGNED DEFAULT NULL COMMENT ''所属空间id（NULL=平台公共只读 / 非空=空间私有）'' AFTER id',
+  'SELECT 1');
+PREPARE stmt_chapter_team FROM @sql_chapter_team;
+EXECUTE stmt_chapter_team;
+DEALLOCATE PREPARE stmt_chapter_team;
+
+SET @has_kp_team := (SELECT COUNT(*) FROM information_schema.COLUMNS
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'knowledge_point' AND COLUMN_NAME = 'team_id');
+SET @sql_kp_team := IF(@has_kp_team = 0,
+  'ALTER TABLE knowledge_point ADD COLUMN team_id BIGINT UNSIGNED DEFAULT NULL COMMENT ''所属空间id（NULL=平台公共只读 / 非空=空间私有）'' AFTER id',
+  'SELECT 1');
+PREPARE stmt_kp_team FROM @sql_kp_team;
+EXECUTE stmt_kp_team;
+DEALLOCATE PREPARE stmt_kp_team;

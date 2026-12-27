@@ -278,6 +278,9 @@ public class QuestionService {
                         "所选知识点「" + kp.getName() + "」属于学科「" + (s == null ? "未知" : s.getName())
                                 + "」，与题目学科不匹配，请重新选择");
             }
+            if (kp.getTeamId() != null && !kp.getTeamId().equals(SecurityUtils.getCurrentUser().getTeamId())) {
+                throw new BizException(ErrorCode.PARAM_ERROR, "存在无效的知识点");
+            }
         }
     }
 

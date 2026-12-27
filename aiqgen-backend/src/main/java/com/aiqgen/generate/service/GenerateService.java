@@ -75,7 +75,8 @@ public class GenerateService {
         Subject subject = mustVisibleSubject(req.getSubjectId());
         if (req.getChapterId() != null) {
             Chapter chapter = chapterMapper.selectById(req.getChapterId());
-            if (chapter == null || !chapter.getSubjectId().equals(subject.getId())) {
+            if (chapter == null || !chapter.getSubjectId().equals(subject.getId())
+                    || (chapter.getTeamId() != null && !chapter.getTeamId().equals(me.getTeamId()))) {
                 throw new BizException(ErrorCode.PARAM_ERROR, "章节与学科不匹配");
             }
         }
@@ -506,6 +507,9 @@ public class GenerateService {
                                 + "」，与所选学科不匹配，请重新选择");
             }
             mustVisibleSubject(kp.getSubjectId());
+            if (kp.getTeamId() != null && !kp.getTeamId().equals(SecurityUtils.getCurrentUser().getTeamId())) {
+                throw new BizException(ErrorCode.PARAM_ERROR, "存在无效的知识点");
+            }
         }
         return kps;
     }
