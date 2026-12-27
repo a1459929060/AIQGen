@@ -17,3 +17,10 @@ dist/
 secrets*.yml
 .env.local
 .env.*.local
+
+# Python 测试工程（虚拟环境 / 缓存 / 报告）
+tests/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/reports/

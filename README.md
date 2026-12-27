@@ -18,6 +18,7 @@ AIQGen/
 ├─ aiqgen-backend/     # 后端工程（Spring Boot）
 ├─ aiqgen-frontend/    # Web 前端工程（Vue3 + Vite）
 ├─ sql/                # 数据库脚本（init.sql：15 张表 + 初始数据）
+├─ tests/              # 自动化测试工程（Python + pytest + Playwright，见 tests/README.md）
 ├─ docs/               # 设计文档与开发约束（见 docs/README.md）
 └─ README.md
 ```
@@ -84,6 +85,6 @@ npm run dev
 - [x] P4 题库管理与审核流
 - [x] P5 变式出题 / 智能组卷 / 试卷导出
 - [x] P6 统计看板 / 调用日志 / 配额配置
-- [ ] P7 测试与部署
-- [ ] P4~P7 题库 / 变式 / 组卷 / 导出 / 统计 / 测试
+- [x] P7 测试工程（Python pytest 接口测试 18 项 + Python Playwright E2E 3 项，见 [tests/README.md](tests/README.md)）
+- [ ] P7 部署（生产构建 / Docker / Nginx，可选）
 - [ ] P8 微信小程序端
