@@ -62,6 +62,19 @@ npm run dev
 # 访问: http://127.0.0.1:5173/
 ```
 
+### 3.5 一键启动（Windows 批处理，推荐）
+
+直接双击仓库根目录的 **`启动项目.bat`**：
+
+1. 检查 `java / mvn / node / npm / curl` 是否可用
+2. 检查 MySQL（3306）；未运行则自动尝试启动 `MySQL80` 服务（必要时弹窗请求管理员授权）
+3. 分别在新窗口启动后端（`mvn spring-boot:run`，8080）与前端（`npm run dev`，5173；首次缺少 `node_modules` 会自动 `npm install`）
+4. 等待后端健康检查与前端就绪后，自动打开 `http://127.0.0.1:5173/`
+
+- 停止：关闭「AIQGen 后端」「AIQGen 前端」两个窗口
+- 可选参数：`启动项目.bat nobrowser`（不自动打开浏览器）、`启动项目.bat nopause`（结束不暂停）
+- 数据库密码仍从 `aiqgen-backend/secrets-local.yml` 读取（也可用环境变量 `DB_PASSWORD`）
+
 ### 4. Docker 一键部署（测试环境）
 
 ```bash
