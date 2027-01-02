@@ -226,7 +226,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import SubjectTreeSelect from '@/components/SubjectTreeSelect.vue'
 import VariantDialog from '@/components/VariantDialog.vue'
@@ -244,6 +245,7 @@ import { DIFFICULTIES, QUESTION_STATUS, QUESTION_TYPES } from '@/utils/constants
 import { useUserStore } from '@/store/user'
 
 const userStore = useUserStore()
+const route = useRoute()
 const isTeam = computed(() => userStore.teamInfo?.type === 'team')
 
 const scope = ref<'all' | 'mine'>('all')
@@ -315,6 +317,27 @@ function onTabChange() {
   query.status = ''
   search()
 }
+
+/** 支持首页卡片精确跳转：/teacher/questions?scope=mine&status=pending 等 */
+function applyRouteQuery() {
+  scope.value = route.query.scope === 'mine' ? 'mine' : 'all'
+  const queryStatus = route.query.status
+  query.status =
+    typeof queryStatus === 'string' && ['pending', 'approved', 'rejected'].includes(queryStatus)
+      ? queryStatus
+      : ''
+  query.page = 1
+}
+
+watch(
+  () => [route.query.scope, route.query.status],
+  () => {
+    if (route.name === 'TeacherQuestions') {
+      applyRouteQuery()
+      load()
+    }
+  }
+)
 
 async function load() {
   loading.value = true
@@ -463,6 +486,7 @@ async function saveEdit() {
 
 onMounted(async () => {
   subjects.value = await getSubjectTree()
+  applyRouteQuery()
   await load()
 })
 </script>

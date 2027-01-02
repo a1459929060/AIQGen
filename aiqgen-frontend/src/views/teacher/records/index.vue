@@ -72,7 +72,8 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { getRecordDetail, listRecords } from '@/api/modules/generate'
 import type { RecordDetailVO, RecordVO } from '@/api/modules/generate'
 import { QUESTION_TYPES } from '@/utils/constants'
@@ -85,6 +86,7 @@ const loading = ref(false)
 
 const detailVisible = ref(false)
 const detail = ref<RecordDetailVO | null>(null)
+const route = useRoute()
 
 function typeLabel(t: string) {
   return QUESTION_TYPES.find((x) => x.value === t)?.label || t
@@ -112,7 +114,22 @@ async function openDetail(id: string) {
   detailVisible.value = true
 }
 
-onMounted(load)
+watch(
+  () => route.query.open,
+  async (id) => {
+    if (route.name === 'TeacherRecords' && typeof id === 'string' && id) {
+      await openDetail(id)
+    }
+  }
+)
+
+onMounted(async () => {
+  await load()
+  const openId = route.query.open
+  if (typeof openId === 'string' && openId) {
+    await openDetail(openId)
+  }
+})
 </script>
 
 <style scoped lang="scss">

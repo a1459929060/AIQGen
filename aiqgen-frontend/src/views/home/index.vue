@@ -29,22 +29,22 @@
 
       <!-- 题目概览 -->
       <section class="kpi-grid row1 span-5">
-        <router-link class="card kpi" to="/teacher/questions">
+        <router-link class="card kpi" :to="{ path: '/teacher/questions', query: { scope: 'mine' } }">
           <span class="kpi-label"><span class="dot dot-neutral"></span>题目总数</span>
           <span class="kpi-value">{{ stats.questionTotal }}</span>
           <span class="kpi-sub">已上架 {{ stats.questionOnShelf }}</span>
         </router-link>
-        <router-link class="card kpi" to="/teacher/questions">
+        <router-link class="card kpi" :to="{ path: '/teacher/questions', query: { scope: 'mine', status: 'approved' } }">
           <span class="kpi-label"><span class="dot dot-success"></span>已通过</span>
           <span class="kpi-value">{{ stats.questionApproved }}</span>
           <span class="kpi-sub">正式题库可用</span>
         </router-link>
-        <router-link class="card kpi" to="/teacher/questions">
+        <router-link class="card kpi" :to="{ path: '/teacher/questions', query: { scope: 'mine', status: 'pending' } }">
           <span class="kpi-label"><span class="dot dot-warn"></span>待审核</span>
           <span class="kpi-value">{{ stats.questionPending }}</span>
           <span class="kpi-sub">等待管理员处理</span>
         </router-link>
-        <router-link class="card kpi" to="/teacher/questions">
+        <router-link class="card kpi" :to="{ path: '/teacher/questions', query: { scope: 'mine', status: 'rejected' } }">
           <span class="kpi-label"><span class="dot dot-danger"></span>已驳回</span>
           <span class="kpi-value">{{ stats.questionRejected }}</span>
           <span class="kpi-sub">修改后可重新提交</span>
@@ -72,7 +72,7 @@
           <router-link class="text-link" to="/teacher/records">查看全部</router-link>
         </div>
         <ul v-if="recentRecords.length" class="records">
-          <li v-for="r in recentRecords" :key="r.id" class="record">
+          <li v-for="r in recentRecords" :key="r.id" class="record" @click="openRecord(r.id)">
             <span class="record-id">{{ r.id }}</span>
             <span class="record-main">
               <span class="record-title">{{ businessLabel(r.businessType) }}，成功 {{ r.successCount }} / {{ r.questionCount }}</span>
@@ -105,7 +105,7 @@
           <router-link class="text-link" to="/teacher/papers">查看全部</router-link>
         </div>
         <div v-if="recentPapers.length">
-          <div v-for="p in recentPapers" :key="p.id" class="mini-row">
+          <div v-for="p in recentPapers" :key="p.id" class="mini-row" @click="openPaper(p.id)">
             <span class="mini-name">{{ p.title }}</span>
             <span class="mini-meta">{{ p.questionCount }} 题 {{ p.totalScore }} 分</span>
           </div>
@@ -117,16 +117,16 @@
       <section class="card row3 span-4">
         <div class="card-head">
           <h3>题目状态</h3>
-          <router-link class="text-link" to="/teacher/questions">去处理</router-link>
+          <router-link class="text-link" :to="{ path: '/teacher/questions', query: { scope: 'mine', status: 'pending' } }">去处理</router-link>
         </div>
-        <div class="mini-row">
+        <router-link class="mini-row" :to="{ path: '/teacher/questions', query: { scope: 'mine', status: 'pending' } }">
           <span class="mini-name">待审核</span>
           <span class="status status-warn">{{ stats.questionPending }} 条</span>
-        </div>
-        <div class="mini-row">
+        </router-link>
+        <router-link class="mini-row" :to="{ path: '/teacher/questions', query: { scope: 'mine', status: 'rejected' } }">
           <span class="mini-name">已驳回</span>
           <span class="status status-danger">{{ stats.questionRejected }} 条</span>
-        </div>
+        </router-link>
       </section>
 
       <!-- 当前空间 -->
@@ -144,6 +144,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { getStatsOverview } from '@/api/modules/stats'
 import type { StatsOverviewVO } from '@/api/modules/stats'
 import { listRecords } from '@/api/modules/generate'
@@ -153,6 +154,7 @@ import type { PaperVO } from '@/api/modules/paper'
 import { useUserStore } from '@/store/user'
 
 const userStore = useUserStore()
+const router = useRouter()
 const loading = ref(false)
 
 const stats = ref<StatsOverviewVO>({
@@ -208,6 +210,14 @@ function statusClass(s: string): string {
   if (s === 'success') return 'status-success'
   if (s === 'partial') return 'status-warn'
   return 'status-danger'
+}
+
+function openRecord(id: string) {
+  router.push({ path: '/teacher/records', query: { open: id } })
+}
+
+function openPaper(id: string) {
+  router.push({ path: '/teacher/papers', query: { open: id } })
 }
 
 async function loadAll() {
@@ -543,6 +553,7 @@ html.dark .dark-card {
   gap: 10px;
   padding: 9px 0;
   border-bottom: 1px solid var(--q-border-soft);
+  cursor: pointer;
 }
 
 .record:last-child {
@@ -570,6 +581,10 @@ html.dark .dark-card {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.record:hover .record-title {
+  color: var(--q-accent);
 }
 
 .record-meta {
@@ -682,6 +697,7 @@ html.dark .dark-card {
   padding: 7px 0;
   border-bottom: 1px solid var(--q-border-soft);
   font-size: 12.5px;
+  cursor: pointer;
 }
 
 .mini-row:last-child {
@@ -694,6 +710,10 @@ html.dark .dark-card {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.mini-row:hover .mini-name {
+  color: var(--q-accent);
 }
 
 .mini-meta {

@@ -237,7 +237,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import SubjectTreeSelect from '@/components/SubjectTreeSelect.vue'
 import { getSubjectTree } from '@/api/modules/subject'
@@ -259,6 +260,7 @@ import { DIFFICULTIES, QUESTION_TYPES } from '@/utils/constants'
 import { useUserStore } from '@/store/user'
 
 const userStore = useUserStore()
+const route = useRoute()
 const subjects = ref<SubjectNode[]>([])
 
 // ---------- 列表 ----------
@@ -493,9 +495,22 @@ async function createAuto() {
   }
 }
 
+watch(
+  () => route.query.open,
+  async (id) => {
+    if (route.name === 'TeacherPapers' && typeof id === 'string' && id) {
+      await openDetail(id)
+    }
+  }
+)
+
 onMounted(async () => {
   subjects.value = await getSubjectTree()
   await load()
+  const openId = route.query.open
+  if (typeof openId === 'string' && openId) {
+    await openDetail(openId)
+  }
 })
 </script>
 
