@@ -1,5 +1,12 @@
-﻿<template>
-  <div class="team-admin">
+<template>
+  <div class="page team-admin">
+    <div class="page-head">
+      <div>
+        <h1>团队管理</h1>
+        <p class="page-meta">空间信息、邀请码与成员</p>
+      </div>
+    </div>
+
     <!-- 团队信息 -->
     <el-card class="card" shadow="never" header="团队信息">
       <el-form :inline="true">

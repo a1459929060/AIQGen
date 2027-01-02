@@ -1,6 +1,13 @@
-﻿<template>
-  <div class="logs-page">
-    <el-card class="card" shadow="never" header="大模型调用日志">
+<template>
+  <div class="page logs-page">
+    <div class="page-head">
+      <div>
+        <h1>调用日志</h1>
+        <p class="page-meta">大模型调用记录</p>
+      </div>
+    </div>
+
+    <el-card class="card" shadow="never">
       <el-form :inline="true">
         <el-form-item label="业务类型">
           <el-select v-model="query.businessType" placeholder="全部" clearable style="width: 140px">

@@ -1,12 +1,16 @@
-﻿<template>
-  <div class="templates">
+<template>
+  <div class="page templates">
+    <div class="page-head">
+      <div>
+        <h1>提示词模板</h1>
+        <p class="page-meta">按题型维护系统与用户提示词</p>
+      </div>
+      <div class="page-actions">
+        <el-button type="primary" @click="openCreate">新增模板</el-button>
+      </div>
+    </div>
+
     <el-card class="card" shadow="never">
-      <template #header>
-        <div class="header">
-          <span>提示词模板管理</span>
-          <el-button type="primary" size="small" @click="openCreate">新增模板</el-button>
-        </div>
-      </template>
 
       <el-alert
         class="tip"

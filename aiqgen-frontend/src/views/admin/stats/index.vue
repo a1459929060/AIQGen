@@ -1,5 +1,12 @@
-﻿<template>
-  <div class="stats-page">
+<template>
+  <div class="page stats-page">
+    <div class="page-head">
+      <div>
+        <h1>管理统计</h1>
+        <p class="page-meta">空间用户、题库、生成与调用概览</p>
+      </div>
+    </div>
+
     <div v-loading="loading">
       <!-- 用户 -->
       <el-card class="section" shadow="never" header="团队用户">

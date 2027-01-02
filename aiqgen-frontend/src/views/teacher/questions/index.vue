@@ -1,48 +1,55 @@
-﻿<template>
-  <div class="questions-page">
-    <el-card class="card" shadow="never">
-      <template #header>
-        <div class="header">
-          <el-tabs v-model="scope" @tab-change="onTabChange">
-            <el-tab-pane label="正式题库" name="all" />
-            <el-tab-pane label="我的题目" name="mine" />
-          </el-tabs>
-        </div>
-      </template>
+<template>
+  <div class="page questions-page">
+    <div class="page-head">
+      <div>
+        <h1>题库管理</h1>
+        <p class="page-meta">{{ scope === 'all' ? '正式题库' : '我的题目' }} {{ Number(total) }} 道</p>
+      </div>
+      <div class="page-actions">
+        <router-link class="page-btn" to="/teacher/generate">AI 出题</router-link>
+      </div>
+    </div>
+
+    <el-tabs v-model="scope" class="q-tabs" @tab-change="onTabChange">
+      <el-tab-pane label="正式题库" name="all" />
+      <el-tab-pane label="我的题目" name="mine" />
+    </el-tabs>
+
+    <el-card class="filter-card" shadow="never">
 
       <!-- 筛选条件 -->
       <el-form :inline="true" class="filters">
-        <el-form-item label="学科">
-          <el-select v-model="query.subjectId" placeholder="全部" clearable filterable style="width: 120px" @change="onSubjectChange">
+        <el-form-item>
+          <el-select v-model="query.subjectId" placeholder="全部学科" clearable filterable style="width: 118px" @change="onSubjectChange">
             <el-option v-for="s in subjects" :key="s.id" :label="s.name" :value="s.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="章节">
-          <el-select v-model="query.chapterId" placeholder="全部" clearable filterable style="width: 150px">
+        <el-form-item>
+          <el-select v-model="query.chapterId" placeholder="全部章节" clearable filterable style="width: 128px">
             <el-option v-for="c in currentChapters" :key="c.id" :label="c.name" :value="c.id" />
           </el-select>
         </el-form-item>
-        <el-form-item label="知识点">
-          <div style="width: 220px">
-            <SubjectTreeSelect v-model="query.knowledgePointIds" :subject-id="query.subjectId" placeholder="全部（可多选）" />
+        <el-form-item>
+          <div style="width: 180px">
+            <SubjectTreeSelect v-model="query.knowledgePointIds" :subject-id="query.subjectId" placeholder="全部知识点" />
           </div>
         </el-form-item>
-        <el-form-item label="题型">
-          <el-select v-model="query.type" placeholder="全部" clearable style="width: 110px">
+        <el-form-item>
+          <el-select v-model="query.type" placeholder="全部题型" clearable style="width: 108px">
             <el-option v-for="t in QUESTION_TYPES" :key="t.value" :label="t.label" :value="t.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="难度">
-          <el-select v-model="query.difficulty" placeholder="全部" clearable style="width: 100px">
+        <el-form-item>
+          <el-select v-model="query.difficulty" placeholder="全部难度" clearable style="width: 100px">
             <el-option v-for="d in DIFFICULTIES" :key="d.value" :label="d.label" :value="d.value" />
           </el-select>
         </el-form-item>
-        <el-form-item v-if="scope === 'mine'" label="状态">
-          <el-select v-model="query.status" placeholder="全部" clearable style="width: 110px">
+        <el-form-item v-if="scope === 'mine'">
+          <el-select v-model="query.status" placeholder="全部状态" clearable style="width: 108px">
             <el-option v-for="s in QUESTION_STATUS" :key="s.value" :label="s.label" :value="s.value" />
           </el-select>
         </el-form-item>
-        <el-form-item label="关键词">
+        <el-form-item>
           <el-input v-model="query.keyword" placeholder="题干关键词" clearable style="width: 160px" @keyup.enter="search" />
         </el-form-item>
         <el-form-item>
@@ -50,18 +57,15 @@
           <el-button @click="resetQuery">重置</el-button>
         </el-form-item>
       </el-form>
+    </el-card>
 
+    <el-card class="table-card" shadow="never">
       <!-- 列表 -->
       <el-table :data="list" v-loading="loading" row-key="id">
-        <el-table-column label="题干" min-width="280">
+        <el-table-column label="题干" min-width="320">
           <template #default="{ row }">
             <div class="stem-cell">{{ row.stem }}</div>
-          </template>
-        </el-table-column>
-        <el-table-column label="学科/章节" width="130">
-          <template #default="{ row }">
-            <div>{{ row.subjectName }}</div>
-            <div class="sub">{{ row.chapterName || '—' }}</div>
+            <div class="stem-meta">{{ metaText(row) }}</div>
           </template>
         </el-table-column>
         <el-table-column label="题型" width="80">
@@ -69,17 +73,12 @@
             <el-tag size="small" :type="typeTag(row.type)">{{ typeLabel(row.type) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="难度" width="70">
+        <el-table-column label="难度" width="80">
           <template #default="{ row }">
-            <el-tag size="small" :type="diffTag(row.difficulty)" effect="plain">{{ diffLabel(row.difficulty) }}</el-tag>
+            <span class="diff"><span class="dot" :class="diffDot(row.difficulty)"></span>{{ diffLabel(row.difficulty) }}</span>
           </template>
         </el-table-column>
         <el-table-column prop="score" label="分值" width="60" />
-        <el-table-column label="知识点" min-width="140">
-          <template #default="{ row }">
-            <span class="kp-cell">{{ (row.knowledgePointNames || []).join('、') }}</span>
-          </template>
-        </el-table-column>
         <el-table-column label="来源" width="80">
           <template #default="{ row }">
             <el-tag size="small" effect="plain">{{ sourceLabel(row.source) }}</el-tag>
@@ -120,9 +119,9 @@
     </el-card>
 
     <!-- 详情抽屉 -->
-    <el-drawer v-model="detailVisible" title="试题详情" size="55%">
+    <el-drawer v-model="detailVisible" title="题目详情" size="460px">
       <div v-if="detail" class="detail">
-        <div class="d-head">
+        <div class="d-tags">
           <el-tag :type="typeTag(detail.type)">{{ typeLabel(detail.type) }}</el-tag>
           <el-tag :type="diffTag(detail.difficulty)" effect="plain">{{ diffLabel(detail.difficulty) }}</el-tag>
           <el-tag type="info" effect="plain">{{ detail.score }} 分</el-tag>
@@ -130,20 +129,29 @@
           <el-tag v-if="detail.onShelf === 0" type="warning">已下架</el-tag>
         </div>
         <p class="d-stem">{{ detail.stem }}</p>
-        <p v-if="detail.options?.length" class="d-options">
-          <span v-for="o in detail.options" :key="o.key" class="d-opt">{{ o.key }}. {{ o.text }}</span>
-        </p>
-        <p class="d-answer"><b>答案：</b>{{ answerText(detail) }}</p>
-        <p v-if="detail.analysis" class="d-analysis"><b>解析：</b>{{ detail.analysis }}</p>
-        <el-descriptions :column="2" border class="d-meta">
-          <el-descriptions-item label="学科">{{ detail.subjectName }}</el-descriptions-item>
-          <el-descriptions-item label="章节">{{ detail.chapterName || '—' }}</el-descriptions-item>
-          <el-descriptions-item label="知识点" :span="2">{{ (detail.knowledgePointNames || []).join('、') }}</el-descriptions-item>
-          <el-descriptions-item label="创建人">{{ detail.creatorName }}</el-descriptions-item>
-          <el-descriptions-item label="来源">{{ sourceLabel(detail.source) }}</el-descriptions-item>
-          <el-descriptions-item label="创建时间">{{ detail.createdAt }}</el-descriptions-item>
-          <el-descriptions-item label="审核时间">{{ detail.reviewedAt || '—' }}</el-descriptions-item>
-        </el-descriptions>
+        <div v-if="detail.options?.length" class="d-block">
+          <h4>选项</h4>
+          <ul class="d-options">
+            <li v-for="o in detail.options" :key="o.key"><b>{{ o.key }}.</b> {{ o.text }}</li>
+          </ul>
+        </div>
+        <div class="d-block">
+          <h4>参考答案</h4>
+          <p class="d-answer">{{ answerText(detail) }}</p>
+        </div>
+        <div v-if="detail.analysis" class="d-block">
+          <h4>解析</h4>
+          <p class="d-analysis">{{ detail.analysis }}</p>
+        </div>
+        <dl class="d-meta">
+          <div><dt>学科</dt><dd>{{ detail.subjectName || '—' }}</dd></div>
+          <div><dt>章节</dt><dd>{{ detail.chapterName || '—' }}</dd></div>
+          <div><dt>知识点</dt><dd :title="kpText(detail)">{{ kpText(detail) || '—' }}</dd></div>
+          <div><dt>来源</dt><dd>{{ sourceLabel(detail.source) }}</dd></div>
+          <div><dt>创建人</dt><dd>{{ detail.creatorName || '—' }}</dd></div>
+          <div><dt>创建时间</dt><dd>{{ detail.createdAt || '—' }}</dd></div>
+          <div><dt>审核时间</dt><dd>{{ detail.reviewedAt || '—' }}</dd></div>
+        </dl>
         <el-alert
           v-if="detail.status === 'rejected' && detail.rejectReason"
           class="reject-alert"
@@ -278,6 +286,15 @@ function statusTag(s: string) {
 }
 function sourceLabel(s?: string) {
   return ({ ai: 'AI 生成', manual: '人工', variant: '变式' })[s || ''] || (s || '—')
+}
+function kpText(q: QuestionVO) {
+  return (q.knowledgePointNames || []).join('、')
+}
+function metaText(row: QuestionVO) {
+  return [row.subjectName, row.chapterName, kpText(row)].filter(Boolean).join(' · ')
+}
+function diffDot(d: string) {
+  return ({ easy: 'dot-success', medium: 'dot-warn', hard: 'dot-danger' } as Record<string, string>)[d] || 'dot-neutral'
 }
 function answerText(q: QuestionVO) {
   return Array.isArray(q.answer) ? q.answer.join('、') : String(q.answer ?? '')
@@ -452,18 +469,45 @@ onMounted(async () => {
 
 <style scoped lang="scss">
 .questions-page {
-  .card {
-    width: 100%;
+  .page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 18px;
+    border-radius: var(--q-radius-pill);
+    background: var(--q-accent);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: background-color var(--q-motion-fast) var(--q-ease);
   }
 
-  .header {
-    :deep(.el-tabs__header) {
-      margin-bottom: 0;
+  .page-btn:hover {
+    background: var(--q-accent-hover);
+  }
+
+  .q-tabs {
+    margin-top: -6px;
+  }
+
+  .filter-card {
+    :deep(.el-card__body) {
+      padding: 14px 16px 2px;
     }
   }
 
   .filters {
-    margin-bottom: 4px;
+    :deep(.el-form-item) {
+      margin-right: 10px;
+      margin-bottom: 12px;
+    }
+  }
+
+  .table-card {
+    :deep(.el-card__body) {
+      padding: 4px 18px 12px;
+    }
   }
 
   .stem-cell {
@@ -471,60 +515,150 @@ onMounted(async () => {
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    line-height: 1.5;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--q-fg);
   }
 
-  .sub,
-  .kp-cell {
-    font-size: 12px;
-    color: var(--el-text-color-secondary);
-  }
-
-  .kp-cell {
-    display: block;
+  .stem-meta {
+    margin-top: 3px;
+    font-size: 11px;
+    color: var(--q-meta);
+    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .diff {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--q-fg-2);
     white-space: nowrap;
   }
 
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex: 0 0 6px;
+  }
+
+  .dot-success {
+    background: var(--q-success);
+  }
+
+  .dot-warn {
+    background: var(--q-warn);
+  }
+
+  .dot-danger {
+    background: var(--q-danger);
+  }
+
+  .dot-neutral {
+    background: var(--q-meta);
+  }
+
   .pagination {
-    margin-top: 16px;
+    margin-top: 10px;
     justify-content: flex-end;
   }
 
   .detail {
-    .d-head {
+    .d-tags {
       display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
     }
 
     .d-stem {
+      margin: 0 0 16px;
+      font-size: 15px;
+      line-height: 1.6;
+      font-weight: 500;
+      color: var(--q-fg);
       white-space: pre-wrap;
-      line-height: 1.7;
     }
 
-    .d-options .d-opt {
-      display: block;
-      margin: 4px 0;
+    .d-block {
+      margin-bottom: 16px;
+
+      h4 {
+        margin: 0 0 6px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--q-meta);
+        letter-spacing: 0.04em;
+      }
+
+      p {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.6;
+      }
     }
 
     .d-answer {
-      color: var(--el-color-success);
-    }
-
-    .d-analysis {
-      color: var(--el-text-color-regular);
-      line-height: 1.7;
+      color: var(--q-success);
       white-space: pre-wrap;
     }
 
+    .d-analysis {
+      color: var(--q-fg-2);
+      white-space: pre-wrap;
+    }
+
+    .d-options {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+
+      li {
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--q-fg-2);
+        padding: 8px 10px;
+        border: 1px solid var(--q-border-soft);
+        border-radius: 8px;
+      }
+    }
+
     .d-meta {
-      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 16px;
+      margin: 4px 0 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--q-border-soft);
+
+      div {
+        min-width: 0;
+      }
+
+      dt {
+        margin: 0 0 2px;
+        font-size: 11px;
+        color: var(--q-meta);
+      }
+
+      dd {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--q-fg-2);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
     }
 
     .reject-alert {
-      margin-top: 16px;
+      margin-top: 14px;
     }
 
     .d-actions {

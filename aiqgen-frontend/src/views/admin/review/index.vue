@@ -1,6 +1,13 @@
 <template>
-  <div class="review-page">
-    <el-card class="card" shadow="never" header="试题审核">
+  <div class="page review-page">
+    <div class="page-head">
+      <div>
+        <h1>试题审核</h1>
+        <p class="page-meta">待审核队列与审核记录</p>
+      </div>
+    </div>
+
+    <el-card class="card" shadow="never">
       <el-alert
         v-if="!isTeam"
         type="info"

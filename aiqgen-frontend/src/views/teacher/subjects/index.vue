@@ -1,14 +1,13 @@
-﻿<template>
-  <div class="subjects">
-    <el-card class="card" shadow="never" header="学科知识点浏览">
-      <el-alert
-        class="tip"
-        type="info"
-        :closable="false"
-        show-icon
-        title="浏览系统公共学科与你自己空间维护的知识点标签体系；出题时将从这里选择知识点作为生成约束。"
-      />
+<template>
+  <div class="page subjects">
+    <div class="page-head">
+      <div>
+        <h1>知识点浏览</h1>
+        <p class="page-meta">公共学科与空间私有知识点</p>
+      </div>
+    </div>
 
+    <el-card class="card" shadow="never">
       <div v-loading="loading">
         <el-collapse v-if="subjects.length" accordion>
           <el-collapse-item v-for="s in subjects" :key="s.id" :name="s.id">

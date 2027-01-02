@@ -1,0 +1,27 @@
+{
+  "title": "AIQGen 前端改造",
+  "frames": [
+    {
+      "id": "login",
+      "title": "登录页",
+      "file": "login.html",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "workbench",
+      "title": "工作台",
+      "file": "workbench.html",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "id": "questions",
+      "title": "题库管理",
+      "file": "questions.html",
+      "width": 1440,
+      "height": 900
+    }
+  ],
+  "order": ["login", "workbench", "questions"]
+}

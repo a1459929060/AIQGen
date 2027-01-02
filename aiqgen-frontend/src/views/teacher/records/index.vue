@@ -1,6 +1,13 @@
-﻿<template>
-  <div class="records">
-    <el-card class="card" shadow="never" header="我的生成记录">
+<template>
+  <div class="page records">
+    <div class="page-head">
+      <div>
+        <h1>生成记录</h1>
+        <p class="page-meta">共 {{ Number(total) }} 条</p>
+      </div>
+    </div>
+
+    <el-card class="card" shadow="never">
       <el-table :data="records" v-loading="loading">
         <el-table-column prop="id" label="记录ID" width="90" />
         <el-table-column prop="businessType" label="类型" width="110">

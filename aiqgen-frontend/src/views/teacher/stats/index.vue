@@ -1,5 +1,12 @@
-﻿<template>
-  <div class="stats-page">
+<template>
+  <div class="page stats-page">
+    <div class="page-head">
+      <div>
+        <h1>统计看板</h1>
+        <p class="page-meta">题目、试卷与 AI 生成概览</p>
+      </div>
+    </div>
+
     <div v-loading="loading">
       <!-- 题目 -->
       <el-card class="section" shadow="never" header="我的题目">

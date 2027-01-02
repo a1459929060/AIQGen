@@ -1,5 +1,12 @@
 <template>
-  <div class="subject-admin">
+  <div class="page subject-admin">
+    <div class="page-head">
+      <div>
+        <h1>分类管理</h1>
+        <p class="page-meta">学科、章节与知识点</p>
+      </div>
+    </div>
+
     <el-alert
       class="scope-tip"
       type="info"

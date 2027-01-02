@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>题库管理</title>
+<meta name="viewport" content="width=1440,height=900">
+<style>
+:root {
+  --bg: #ffffff;
+  --surface: #f5f5f7;
+  --surface-warm: #fbfbfd;
+  --fg: #1d1d1f;
+  --fg-2: #424245;
+  --muted: #6e6e73;
+  --meta: #86868b;
+  --border: #d2d2d7;
+  --border-soft: #e8e8ed;
+  --accent: #0071e3;
+  --accent-on: #ffffff;
+  --accent-hover: #0077ed;
+  --accent-active: #0066cc;
+  --success: #16a34a;
+  --warn: #eab308;
+  --danger: #dc2626;
+  --font-display: "SF Pro Display", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-body: "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 17px;
+  --text-lg: 21px;
+  --text-xl: 28px;
+  --text-2xl: 40px;
+  --text-3xl: 56px;
+  --text-4xl: 80px;
+  --leading-body: 1.47;
+  --leading-tight: 1.05;
+  --tracking-display: -0.015em;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --section-y-desktop: 100px;
+  --section-y-tablet: 64px;
+  --section-y-phone: 40px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 980px;
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 12px 32px rgba(0, 0, 0, 0.08);
+  --focus-ring: 0 0 0 4px color-mix(in oklab, var(--accent), transparent 65%);
+  --motion-fast: 150ms;
+  --motion-base: 220ms;
+  --ease-standard: cubic-bezier(0.28, 0, 0.22, 1);
+  --container-max: 1024px;
+  --container-gutter-desktop: 22px;
+  --container-gutter-tablet: 18px;
+  --container-gutter-phone: 16px;
+  --sidebar-w: 232px;
+  --seg-bg: var(--surface);
+  --row-hover: var(--surface);
+  --link: #0066cc;
+}
+:root[data-theme="dark"] {
+  --bg: #000000;
+  --surface: #1c1c1e;
+  --surface-warm: #111113;
+  --fg: #f5f5f7;
+  --fg-2: #d2d2d7;
+  --muted: #98989d;
+  --meta: #8e8e93;
+  --border: #3a3a3c;
+  --border-soft: #2c2c2e;
+  --accent: #0071e3;
+  --accent-on: #ffffff;
+  --accent-hover: #0a84ff;
+  --accent-active: #0066cc;
+  --success: #4ade80;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --elev-raised: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --focus-ring: 0 0 0 4px color-mix(in oklab, var(--accent), transparent 60%);
+  --seg-bg: #2c2c2e;
+  --row-hover: #2c2c2e;
+  --link: #2997ff;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.47;
+  background: var(--surface);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; text-decoration: none; }
+button { font-family: var(--font-body); }
+.app { display: flex; min-height: 100vh; }
+.sidebar {
+  flex: 0 0 var(--sidebar-w);
+  width: var(--sidebar-w);
+  background: var(--bg);
+  border-right: 1px solid var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  padding: 14px 12px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.side-head { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 8px; margin-bottom: 6px; }
+.mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); display: inline-flex; align-items: center; justify-content: center; }
+.mark svg { width: 15px; height: 15px; display: block; }
+.brand-name { font-family: var(--font-display); font-size: 18px; font-weight: 600; letter-spacing: -0.015em; }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-label { margin: 14px 0 4px; padding: 0 10px; font-size: 11px; font-weight: 500; color: var(--meta); letter-spacing: 0.04em; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: var(--fg-2);
+  transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+}
+.nav-item svg { width: 16px; height: 16px; flex: 0 0 16px; color: var(--meta); transition: color var(--motion-fast) var(--ease-standard); }
+.nav-item:hover { background: var(--surface); color: var(--fg); }
+.nav-item:hover svg { color: var(--fg-2); }
+.nav-item.is-active { background: var(--surface); color: var(--fg); font-weight: 600; }
+.nav-item.is-active svg { color: var(--accent); }
+.side-foot { margin-top: auto; padding: 12px 8px 4px; border-top: 1px solid var(--border-soft); }
+.space-card { display: flex; align-items: center; gap: 8px; }
+.space-name { margin: 0; font-size: 13.5px; font-weight: 600; }
+.tag { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--surface); color: var(--muted); font-size: 11px; }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--surface); }
+.topbar {
+  height: 56px;
+  flex: 0 0 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  background: color-mix(in oklab, var(--bg), transparent 22%);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--border-soft);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.crumb { font-size: 13px; color: var(--muted); }
+.topbar-right { display: flex; align-items: center; gap: 14px; }
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--fg-2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard);
+}
+.theme-btn:hover { background: var(--surface); }
+.theme-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.theme-btn svg { width: 13px; height: 13px; }
+.user { display: flex; align-items: center; gap: 8px; }
+.avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--surface); border: 1px solid var(--border-soft); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+.user-name { font-size: 13px; font-weight: 500; }
+.user-role { font-size: 11px; color: var(--muted); }
+.content { padding: 22px 28px 26px; }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
+.page-head h1 { margin: 0; font-family: var(--font-display); font-size: 28px; font-weight: 600; line-height: 1.15; letter-spacing: -0.012em; }
+.page-meta { margin: 5px 0 0; font-size: 13px; color: var(--muted); }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard);
+}
+.btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.btn:active { transform: scale(0.985); }
+.btn-primary { background: var(--accent); color: var(--accent-on); }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-secondary { background: var(--bg); color: var(--fg); border-color: var(--border); }
+.btn-secondary:hover { border-color: var(--meta); background: var(--surface); }
+.tabs { display: flex; gap: 26px; border-bottom: 1px solid var(--border-soft); margin-bottom: 14px; }
+.tab {
+  position: relative;
+  border: none;
+  background: none;
+  padding: 0 0 10px;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color var(--motion-fast) var(--ease-standard);
+}
+.tab:hover { color: var(--fg); }
+.tab.is-active { color: var(--fg); font-weight: 600; }
+.tab.is-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--fg); }
+.tab:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 6px; }
+.tab-count { margin-left: 4px; font-size: 11.5px; color: var(--meta); font-weight: 400; }
+.toolbar {
+  background: var(--bg);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.filter-select {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 36px;
+  padding: 0 30px 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 13px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2386868b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  outline: none;
+  transition: border-color var(--motion-fast) var(--ease-standard), box-shadow var(--motion-fast) var(--ease-standard);
+}
+.filter-select:hover { border-color: var(--meta); }
+.filter-select:focus { border-color: var(--accent); box-shadow: var(--focus-ring); }
+.filter-input {
+  height: 36px;
+  width: 220px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 13px;
+  outline: none;
+  transition: border-color var(--motion-fast) var(--ease-standard), box-shadow var(--motion-fast) var(--ease-standard);
+}
+.filter-input::placeholder { color: var(--meta); }
+.filter-input:hover { border-color: var(--meta); }
+.filter-input:focus { border-color: var(--accent); box-shadow: var(--focus-ring); }
+.toolbar-spacer { flex: 1; }
+.text-link { border: none; background: none; padding: 0; font-size: 12.5px; color: var(--link); cursor: pointer; }
+.text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.text-link:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 4px; }
+.table-card { background: var(--bg); border: 1px solid var(--border-soft); border-radius: var(--radius-lg); overflow: hidden; }
+.table-head, .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px 58px 44px 66px 74px 56px 44px;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 18px;
+}
+.table-head { font-size: 11.5px; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--border-soft); padding-top: 13px; padding-bottom: 13px; }
+.row { border-bottom: 1px solid var(--border-soft); cursor: pointer; transition: background-color var(--motion-fast) var(--ease-standard); }
+.row:last-child { border-bottom: none; }
+.row:hover { background: var(--row-hover); }
+.stem { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 1.45; color: var(--fg); }
+.stem-meta { display: block; margin-top: 3px; font-size: 11px; color: var(--meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--radius-pill); font-size: 11px; white-space: nowrap; }
+.pill-neutral { background: var(--surface); color: var(--fg-2); }
+.pill-soft { background: color-mix(in oklab, var(--muted), transparent 90%); color: var(--muted); }
+.diff { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--fg-2); white-space: nowrap; }
+.dot { width: 6px; height: 6px; border-radius: 50%; flex: 0 0 6px; }
+.dot-success { background: var(--success); }
+.dot-warn { background: var(--warn); }
+.dot-danger { background: var(--danger); }
+.score { font-family: var(--font-mono); font-size: 12.5px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.status { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: var(--radius-pill); font-size: 11px; white-space: nowrap; }
+.status-success { color: var(--success); background: color-mix(in oklab, var(--success), transparent 90%); }
+.status-warn { color: var(--warn); background: color-mix(in oklab, var(--warn), transparent 88%); }
+.status-danger { color: var(--danger); background: color-mix(in oklab, var(--danger), transparent 90%); }
+.switch { position: relative; width: 36px; height: 20px; padding: 0; border: none; border-radius: 999px; background: var(--border); cursor: pointer; transition: background-color var(--motion-fast) var(--ease-standard); }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); transition: transform var(--motion-fast) var(--ease-standard); }
+.switch[aria-checked="true"] { background: var(--accent); }
+.switch[aria-checked="true"]::after { transform: translateX(16px); }
+.switch:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.empty { padding: 52px 20px; text-align: center; font-size: 13px; color: var(--meta); }
+.pager { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; border-top: 1px solid var(--border-soft); font-size: 12.5px; color: var(--muted); }
+.pager-btns { display: flex; align-items: center; gap: 2px; }
+.page-btn { min-width: 28px; height: 28px; padding: 0 6px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); font-size: 12.5px; cursor: pointer; transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard); }
+.page-btn:hover { background: var(--surface); color: var(--fg); }
+.page-btn.is-active { background: var(--surface); color: var(--fg); font-weight: 600; border-color: var(--border-soft); }
+.page-btn:disabled { opacity: 0.4; cursor: default; }
+.page-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.drawer-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.32); opacity: 0; pointer-events: none; transition: opacity var(--motion-base) var(--ease-standard); z-index: 35; }
+.drawer-overlay.is-open { opacity: 1; pointer-events: auto; }
+.drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100vh;
+  width: 440px;
+  max-width: 90vw;
+  background: var(--bg);
+  border-left: 1px solid var(--border-soft);
+  box-shadow: -18px 0 40px rgba(0, 0, 0, 0.12);
+  transform: translateX(100%);
+  transition: transform 280ms var(--ease-standard);
+  display: flex;
+  flex-direction: column;
+  z-index: 40;
+}
+.drawer.is-open { transform: translateX(0); }
+.drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--border-soft); }
+.drawer-head h2 { margin: 0; font-family: var(--font-display); font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
+.icon-btn { width: 30px; height: 30px; border: 1px solid transparent; border-radius: 50%; background: transparent; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background-color var(--motion-fast) var(--ease-standard); }
+.icon-btn:hover { background: var(--surface); color: var(--fg); }
+.icon-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.icon-btn svg { width: 15px; height: 15px; }
+.drawer-body { flex: 1; overflow: auto; padding: 20px 22px; }
+.drawer-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.d-stem { margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: var(--fg); font-weight: 500; }
+.d-block { margin-bottom: 16px; }
+.d-block h4 { margin: 0 0 6px; font-size: 11.5px; font-weight: 600; color: var(--meta); letter-spacing: 0.04em; }
+.d-block p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--fg-2); }
+.d-options { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.d-options li { font-size: 13px; line-height: 1.5; color: var(--fg-2); padding: 8px 10px; border: 1px solid var(--border-soft); border-radius: 8px; }
+.d-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin: 4px 0 0; padding-top: 14px; border-top: 1px solid var(--border-soft); }
+.d-meta div { min-width: 0; }
+.d-meta dt { font-size: 11px; color: var(--meta); margin: 0 0 2px; }
+.d-meta dd { margin: 0; font-size: 12.5px; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drawer-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--border-soft); }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translate(-50%, 16px);
+  padding: 9px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 12.5px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 50;
+  transition: opacity var(--motion-base) var(--ease-standard), transform var(--motion-base) var(--ease-standard);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="side-head">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28"><path d="M6.6 21 13 7h2l6.4 14h-2.6l-1.5-3.5H10.7L9.2 21H6.6zm4.7-5.7h3.4L13 11.2l-1.7 4.1z" fill="#fff"/></svg>
+      </span>
+      <span class="brand-name">AIQGen</span>
+    </div>
+    <nav class="nav">
+      <a class="nav-item" href="#" data-nav="工作台">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        工作台
+      </a>
+      <p class="nav-label">教学</p>
+      <a class="nav-item" href="#" data-nav="知识点浏览">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h6v18H6a2 2 0 0 1-2-2z"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+        知识点浏览
+      </a>
+      <a class="nav-item" href="#" data-nav="AI 出题">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>
+        AI 出题
+      </a>
+      <a class="nav-item" href="#" data-nav="生成记录">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        生成记录
+      </a>
+      <p class="nav-label">资源</p>
+      <a class="nav-item is-active" href="#" data-nav="题库管理">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+        题库管理
+      </a>
+      <a class="nav-item" href="#" data-nav="试卷管理">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h7l5 5v13H6z"/><path d="M13 3v5h5"/></svg>
+        试卷管理
+      </a>
+      <a class="nav-item" href="#" data-nav="统计看板">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-8M11 20V6M17 20v-5"/><path d="M3 20h18"/></svg>
+        统计看板
+      </a>
+    </nav>
+    <div class="side-foot">
+      <div class="space-card">
+        <p class="space-name">cstd</p>
+        <span class="tag">团队空间</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb" id="crumb">题库管理</div>
+      <div class="topbar-right">
+        <button id="themeBtn" class="theme-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <span id="themeLabel">深色</span>
+        </button>
+        <div class="user">
+          <span class="avatar">人</span>
+          <span class="user-name">人名1</span>
+          <span class="user-role">教师</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>题库管理</h1>
+          <p class="page-meta" id="metaLine">正式题库 13 道</p>
+        </div>
+        <button class="btn btn-primary" type="button" id="createBtn">AI 出题</button>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab is-active" type="button" data-tab="formal">正式题库<span class="tab-count" id="countFormal">13</span></button>
+        <button class="tab" type="button" data-tab="mine">我的题目<span class="tab-count" id="countMine">6</span></button>
+      </div>
+
+      <div class="toolbar">
+        <select class="filter-select" id="fSubject" aria-label="学科">
+          <option value="">全部学科</option>
+          <option value="生物">生物</option>
+          <option value="语文">语文</option>
+          <option value="物理">物理</option>
+          <option value="数学">数学</option>
+          <option value="化学">化学</option>
+        </select>
+        <select class="filter-select" id="fType" aria-label="题型">
+          <option value="">全部题型</option>
+          <option value="单选题">单选题</option>
+          <option value="多选题">多选题</option>
+          <option value="简答题">简答题</option>
+        </select>
+        <select class="filter-select" id="fDiff" aria-label="难度">
+          <option value="">全部难度</option>
+          <option value="容易">容易</option>
+          <option value="中等">中等</option>
+          <option value="困难">困难</option>
+        </select>
+        <input class="filter-input" id="fKeyword" type="text" placeholder="搜索题干关键词">
+        <select class="filter-select" id="fSort" aria-label="排序">
+          <option value="new">最新生成</option>
+          <option value="scoreDesc">分值从高到低</option>
+          <option value="scoreAsc">分值从低到高</option>
+        </select>
+        <span class="toolbar-spacer"></span>
+        <button class="text-link" type="button" id="resetBtn">重置</button>
+      </div>
+
+      <div class="table-card">
+        <div class="table-head">
+          <span>题干</span>
+          <span>题型</span>
+          <span>难度</span>
+          <span>分值</span>
+          <span>来源</span>
+          <span>状态</span>
+          <span>上架</span>
+          <span>操作</span>
+        </div>
+        <div id="tableBody"></div>
+        <div class="pager" id="pager"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="drawer-overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <header class="drawer-head">
+    <h2>题目详情</h2>
+    <button class="icon-btn" id="closeDrawer" type="button" aria-label="关闭">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+  <div class="drawer-body">
+    <div class="drawer-tags" id="dTags"></div>
+    <p class="d-stem" id="dStem"></p>
+    <div class="d-block" id="dOptionsWrap" hidden>
+      <h4>选项</h4>
+      <ul class="d-options" id="dOptions"></ul>
+    </div>
+    <div class="d-block">
+      <h4>参考答案</h4>
+      <p id="dAnswer"></p>
+    </div>
+    <div class="d-block" id="dAnalysisWrap">
+      <h4>解析</h4>
+      <p id="dAnalysis"></p>
+    </div>
+    <dl class="d-meta" id="dMeta"></dl>
+  </div>
+  <footer class="drawer-foot">
+    <button class="btn btn-secondary" type="button" id="closeDrawer2">关闭</button>
+    <button class="btn btn-primary" type="button" id="editBtn">编辑</button>
+  </footer>
+</aside>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+var toastTimer = null;
+function showToast(text) {
+  var el = document.getElementById('toast');
+  el.textContent = text;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+}
+
+var formal = [
+  { id: 101, stem: '下列关于蛋白质的叙述，正确的是', subject: '生物', chapter: '分子与细胞', kp: '细胞的分子组成', type: '单选题', diff: '中等', score: 5, source: 'AI 生成', status: 'approved', onShelf: true,
+    options: ['A. 蛋白质是生命活动的主要承担者', 'B. 组成蛋白质的氨基酸约有 8 种', 'C. 蛋白质遇双缩脲试剂呈蓝色', 'D. 高温使蛋白质肽键断裂'],
+    answer: 'A', analysis: '蛋白质是生命活动的主要承担者，A 项正确。' },
+  { id: 102, stem: '下列关于脂质的叙述，正确的是', subject: '生物', chapter: '分子与细胞', kp: '细胞的分子组成', type: '单选题', diff: '中等', score: 5, source: 'AI 生成', status: 'approved', onShelf: true, answer: 'B', analysis: '脂质包括脂肪、磷脂和固醇，B 项正确。' },
+  { id: 103, stem: '下列关于核酸的叙述，正确的是', subject: '生物', chapter: '分子与细胞', kp: '细胞的分子组成', type: '单选题', diff: '中等', score: 5, source: 'AI 生成', status: 'approved', onShelf: true, answer: 'C', analysis: '核酸是遗传信息的携带者，C 项正确。' },
+  { id: 104, stem: '下列关于生物体内水的叙述，正确的是', subject: '生物', chapter: '分子与细胞', kp: '细胞的分子组成', type: '单选题', diff: '中等', score: 5, source: 'AI 生成', status: 'approved', onShelf: true, answer: 'A', analysis: '自由水是良好的溶剂，A 项正确。' },
+  { id: 105, stem: '下列对《鸿门宴》中“项伯乃夜驰之沛公军”的理解，正确的有', subject: '语文', chapter: '现代文阅读', kp: '文言文阅读', type: '多选题', diff: '中等', score: 3, source: 'AI 生成', status: 'approved', onShelf: true,
+    options: ['A. 项伯与张良有旧交', 'B. 项伯此行为刺杀沛公', 'C. 项伯把消息告知张良', 'D. 刘邦此时已驻军霸上'],
+    answer: 'A,C', analysis: '项伯夜访张良是为报恩，A、C 两项理解正确。' },
+  { id: 106, stem: '下列对《劝学》中“假舆马者，非利足也”的理解，正确的有', subject: '语文', chapter: '现代文阅读', kp: '文言文阅读', type: '多选题', diff: '中等', score: 3, source: 'AI 生成', status: 'approved', onShelf: true, answer: 'B,D', analysis: '借助外物可以弥补自身不足，B、D 两项理解正确。' },
+  { id: 107, stem: '一辆质量为 2.0×10³ kg 的汽车在水平公路上行驶，牵引力为 6.0×10³ N，阻力为 2.0×10³ N，求加速度', subject: '物理', chapter: '力学', kp: '牛顿运动定律', type: '简答题', diff: '中等', score: 10, source: 'AI 生成', status: 'approved', onShelf: true, answer: '2.0 m/s²', analysis: '由牛顿第二定律 F - f = ma，得 a = 2.0 m/s²。' },
+  { id: 108, stem: '已知全集 U = {1, 2, 3, 4, 5}，集合 A = {1, 3, 5}，则 A 的补集是', subject: '数学', chapter: '集合与常用逻辑用语', kp: '集合的概念与运算', type: '单选题', diff: '容易', score: 5, source: 'AI 生成', status: 'approved', onShelf: true, answer: 'B', analysis: '补集由 U 中不属于 A 的元素组成。' },
+  { id: 109, stem: '已知集合 M = {a, b, c}，则集合 M 的子集个数为', subject: '数学', chapter: '集合与常用逻辑用语', kp: '集合的概念与运算', type: '单选题', diff: '容易', score: 5, source: 'AI 生成', status: 'approved', onShelf: true, answer: 'C', analysis: '含 n 个元素的集合有 2ⁿ 个子集。' },
+  { id: 110, stem: '下列关于细胞中水的叙述，正确的是', subject: '生物', chapter: '分子与细胞', kp: '细胞的分子组成', type: '单选题', diff: '中等', score: 5, source: 'AI 生成', status: 'approved', onShelf: true, answer: 'D', analysis: '结合水的比例与代谢强度有关，D 项正确。' },
+  { id: 111, stem: '已知命题 p 为真命题，则下列命题中一定为真的是', subject: '数学', chapter: '集合与常用逻辑用语', kp: '命题及其关系', type: '单选题', diff: '中等', score: 5, source: 'AI 生成', status: 'approved', onShelf: true, answer: 'A', analysis: '真命题的逆否命题一定为真。' },
+  { id: 112, stem: '下列对《师说》中“师者，所以传道受业解惑也”的理解，正确的是', subject: '语文', chapter: '现代文阅读', kp: '文言文阅读', type: '单选题', diff: '中等', score: 3, source: 'AI 生成', status: 'approved', onShelf: true, answer: 'C', analysis: '这句话点明了教师传递道义、教授学业、解答疑惑的职责。' },
+  { id: 113, stem: '下列关于化学键的叙述，正确的是', subject: '化学', chapter: '物质结构基础', kp: '化学键', type: '单选题', diff: '中等', score: 5, source: 'AI 生成', status: 'approved', onShelf: true, answer: 'B', analysis: '离子键和共价键的成键方式不同，B 项正确。' }
+];
+var mine = [
+  { id: 201, stem: '下列关于生态系统能量流动的叙述，正确的是', subject: '生物', chapter: '稳态与调节', kp: '生态系统', type: '单选题', diff: '中等', score: 5, source: 'AI 生成', status: 'pending', onShelf: false, answer: 'C', analysis: '能量流动具有单向流动、逐级递减的特点。' },
+  { id: 202, stem: '已知二次函数 y = x² + 2x，则其对称轴为', subject: '数学', chapter: '函数', kp: '二次函数', type: '单选题', diff: '容易', score: 5, source: 'AI 生成', status: 'pending', onShelf: false, answer: 'A', analysis: '对称轴为 x = -b/2a = -1。' },
+  { id: 203, stem: '下列对《琵琶行》的理解，正确的有', subject: '语文', chapter: '古代诗文阅读', kp: '诗歌鉴赏', type: '多选题', diff: '中等', score: 3, source: 'AI 生成', status: 'pending', onShelf: false, answer: 'A,B', analysis: '诗歌借琵琶女的遭遇抒发贬谪之悲，A、B 两项正确。' },
+  { id: 204, stem: '一辆汽车以 10 m/s 匀速行驶，制动后加速度为 -2 m/s²，求制动距离', subject: '物理', chapter: '力学', kp: '匀变速直线运动', type: '简答题', diff: '中等', score: 10, source: 'AI 生成', status: 'pending', onShelf: false, answer: '25 m', analysis: '由 v² = 2ax 得 x = 25 m。' },
+  { id: 205, stem: '关于国际单位制的说法，正确的是', subject: '物理', chapter: '力学', kp: '单位制', type: '单选题', diff: '容易', score: 5, source: 'AI 生成', status: 'rejected', onShelf: false, answer: 'D', analysis: '单位制由基本单位和导出单位组成。', rejectReason: '选项表述与题干重复' },
+  { id: 206, stem: '下列关于细胞呼吸的叙述，正确的是', subject: '生物', chapter: '分子与细胞', kp: '细胞的能量供应', type: '单选题', diff: '中等', score: 5, source: 'AI 生成', status: 'rejected', onShelf: false, answer: 'B', analysis: '细胞呼吸的场所包括细胞质基质和线粒体。', rejectReason: '选项不完整' }
+];
+
+var state = { tab: 'formal', subject: '', type: '', diff: '', keyword: '', sort: 'new', page: 1, pageSize: 7, currentId: null };
+
+function dataset() { return state.tab === 'formal' ? formal : mine; }
+function filtered() {
+  var rows = dataset().filter(function (q) {
+    if (state.subject && q.subject !== state.subject) return false;
+    if (state.type && q.type !== state.type) return false;
+    if (state.diff && q.diff !== state.diff) return false;
+    if (state.keyword && q.stem.toLowerCase().indexOf(state.keyword.toLowerCase()) === -1) return false;
+    return true;
+  });
+  rows.sort(function (a, b) {
+    if (state.sort === 'scoreDesc') return b.score - a.score || b.id - a.id;
+    if (state.sort === 'scoreAsc') return a.score - b.score || b.id - a.id;
+    return b.id - a.id;
+  });
+  return rows;
+}
+var statusMap = { approved: { text: '已通过', cls: 'status-success' }, pending: { text: '待审核', cls: 'status-warn' }, rejected: { text: '已驳回', cls: 'status-danger' } };
+var diffMap = { '容易': 'dot-success', '中等': 'dot-warn', '困难': 'dot-danger' };
+
+function renderTable() {
+  var rows = filtered();
+  var pages = Math.max(1, Math.ceil(rows.length / state.pageSize));
+  if (state.page > pages) state.page = pages;
+  if (state.page < 1) state.page = 1;
+  var start = (state.page - 1) * state.pageSize;
+  var pageRows = rows.slice(start, start + state.pageSize);
+  var body = document.getElementById('tableBody');
+  if (!pageRows.length) {
+    body.innerHTML = '<div class="empty">没有符合条件的题目</div>';
+  } else {
+    body.innerHTML = pageRows.map(function (q) {
+      var st = statusMap[q.status];
+      return '<div class="row" data-id="' + q.id + '">' +
+        '<div><span class="stem">' + q.stem + '</span><span class="stem-meta">' + q.subject + ' · ' + q.chapter + ' · ' + q.kp + '</span></div>' +
+        '<span><span class="pill pill-neutral">' + q.type + '</span></span>' +
+        '<span class="diff"><span class="dot ' + diffMap[q.diff] + '"></span>' + q.diff + '</span>' +
+        '<span class="score">' + q.score + '</span>' +
+        '<span><span class="pill pill-soft">' + q.source + '</span></span>' +
+        '<span><span class="status ' + st.cls + '">' + st.text + '</span></span>' +
+        '<span><button class="switch" type="button" role="switch" aria-checked="' + (q.onShelf ? 'true' : 'false') + '" data-switch="' + q.id + '" aria-label="上架状态"></button></span>' +
+        '<span><button class="text-link" type="button" data-detail="' + q.id + '">详情</button></span>' +
+      '</div>';
+    }).join('');
+  }
+  var pager = document.getElementById('pager');
+  if (!rows.length) { pager.innerHTML = ''; }
+  else {
+    var btns = '<button class="page-btn" type="button" data-page="prev"' + (state.page <= 1 ? ' disabled' : '') + '>上一页</button>';
+    for (var p = 1; p <= pages; p++) {
+      btns += '<button class="page-btn' + (p === state.page ? ' is-active' : '') + '" type="button" data-page="' + p + '">' + p + '</button>';
+    }
+    btns += '<button class="page-btn" type="button" data-page="next"' + (state.page >= pages ? ' disabled' : '') + '>下一页</button>';
+    pager.innerHTML = '<span>共 ' + rows.length + ' 条</span><span class="pager-btns">' + btns + '</span>';
+  }
+  document.getElementById('metaLine').textContent = (state.tab === 'formal' ? '正式题库' : '我的题目') + ' ' + rows.length + ' 道';
+}
+
+function renderTabs() {
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.classList.toggle('is-active', t.dataset.tab === state.tab);
+  });
+  document.getElementById('countFormal').textContent = formal.length;
+  document.getElementById('countMine').textContent = mine.length;
+}
+
+document.querySelectorAll('.tab').forEach(function (t) {
+  t.addEventListener('click', function () {
+    state.tab = t.dataset.tab;
+    state.page = 1;
+    renderTabs();
+    renderTable();
+  });
+});
+
+document.getElementById('fSubject').addEventListener('change', function (e) { state.subject = e.target.value; state.page = 1; renderTable(); });
+document.getElementById('fType').addEventListener('change', function (e) { state.type = e.target.value; state.page = 1; renderTable(); });
+document.getElementById('fDiff').addEventListener('change', function (e) { state.diff = e.target.value; state.page = 1; renderTable(); });
+document.getElementById('fSort').addEventListener('change', function (e) { state.sort = e.target.value; state.page = 1; renderTable(); });
+document.getElementById('fKeyword').addEventListener('input', function (e) { state.keyword = e.target.value.trim(); state.page = 1; renderTable(); });
+document.getElementById('resetBtn').addEventListener('click', function () {
+  state.subject = ''; state.type = ''; state.diff = ''; state.keyword = ''; state.sort = 'new'; state.page = 1;
+  document.getElementById('fSubject').value = '';
+  document.getElementById('fType').value = '';
+  document.getElementById('fDiff').value = '';
+  document.getElementById('fKeyword').value = '';
+  document.getElementById('fSort').value = 'new';
+  renderTable();
+});
+
+document.getElementById('tableBody').addEventListener('click', function (e) {
+  var sw = e.target.closest('[data-switch]');
+  if (sw) {
+    e.stopPropagation();
+    var id = parseInt(sw.dataset.switch, 10);
+    var q = dataset().filter(function (x) { return x.id === id; })[0];
+    if (!q) return;
+    q.onShelf = !q.onShelf;
+    sw.setAttribute('aria-checked', q.onShelf ? 'true' : 'false');
+    showToast(q.onShelf ? '已上架' : '已下架');
+    return;
+  }
+  var detail = e.target.closest('[data-detail]');
+  var row = e.target.closest('.row');
+  if (detail || row) {
+    var rid = parseInt((detail || row).getAttribute('data-id') || (detail || row).dataset.detail, 10);
+    openDrawer(rid);
+  }
+});
+
+document.getElementById('pager').addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-page]');
+  if (!btn || btn.disabled) return;
+  var v = btn.dataset.page;
+  var rows = filtered();
+  var pages = Math.max(1, Math.ceil(rows.length / state.pageSize));
+  if (v === 'prev') state.page = Math.max(1, state.page - 1);
+  else if (v === 'next') state.page = Math.min(pages, state.page + 1);
+  else state.page = parseInt(v, 10);
+  renderTable();
+});
+
+var drawer = document.getElementById('drawer');
+var overlay = document.getElementById('overlay');
+function openDrawer(id) {
+  var q = dataset().filter(function (x) { return x.id === id; })[0];
+  if (!q) return;
+  state.currentId = id;
+  var st = statusMap[q.status];
+  document.getElementById('dTags').innerHTML =
+    '<span class="pill pill-neutral">' + q.type + '</span>' +
+    '<span class="pill pill-neutral"><span class="dot ' + diffMap[q.diff] + '" style="margin-right:5px"></span>' + q.diff + '</span>' +
+    '<span class="pill pill-neutral">' + q.score + ' 分</span>' +
+    '<span class="pill pill-soft">' + q.source + '</span>' +
+    '<span class="status ' + st.cls + '">' + st.text + '</span>';
+  document.getElementById('dStem').textContent = q.stem;
+  var optWrap = document.getElementById('dOptionsWrap');
+  if (q.options && q.options.length) {
+    optWrap.hidden = false;
+    document.getElementById('dOptions').innerHTML = q.options.map(function (o) { return '<li>' + o + '</li>'; }).join('');
+  } else {
+    optWrap.hidden = true;
+  }
+  document.getElementById('dAnswer').textContent = q.answer || '暂无';
+  document.getElementById('dAnalysisWrap').hidden = !q.analysis;
+  document.getElementById('dAnalysis').textContent = q.analysis || '';
+  var meta = [
+    ['学科', q.subject], ['章节', q.chapter], ['知识点', q.kp], ['分值', q.score + ' 分'],
+    ['来源', q.source], ['状态', st.text], ['创建人', '人名1'], ['创建时间', '2026-12-26']
+  ];
+  if (q.rejectReason) meta.push(['驳回原因', q.rejectReason]);
+  document.getElementById('dMeta').innerHTML = meta.map(function (m) {
+    return '<div><dt>' + m[0] + '</dt><dd title="' + m[1] + '">' + m[1] + '</dd></div>';
+  }).join('');
+  drawer.classList.add('is-open');
+  overlay.classList.add('is-open');
+  drawer.setAttribute('aria-hidden', 'false');
+}
+function closeDrawer() {
+  drawer.classList.remove('is-open');
+  overlay.classList.remove('is-open');
+  drawer.setAttribute('aria-hidden', 'true');
+}
+document.getElementById('overlay').addEventListener('click', closeDrawer);
+document.getElementById('closeDrawer').addEventListener('click', closeDrawer);
+document.getElementById('closeDrawer2').addEventListener('click', closeDrawer);
+document.getElementById('editBtn').addEventListener('click', function () { showToast('打开编辑'); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+
+document.getElementById('createBtn').addEventListener('click', function () { showToast('打开 AI 出题'); });
+
+document.querySelectorAll('.nav-item').forEach(function (el) {
+  el.addEventListener('click', function (e) {
+    e.preventDefault();
+    document.querySelectorAll('.nav-item').forEach(function (x) { x.classList.remove('is-active'); });
+    el.classList.add('is-active');
+    document.getElementById('crumb').textContent = el.dataset.nav;
+    showToast('打开 ' + el.dataset.nav);
+  });
+});
+
+document.getElementById('themeBtn').addEventListener('click', function () {
+  var root = document.documentElement;
+  var isDark = root.getAttribute('data-theme') === 'dark';
+  if (isDark) { root.removeAttribute('data-theme'); } else { root.setAttribute('data-theme', 'dark'); }
+  document.getElementById('themeLabel').textContent = isDark ? '深色' : '浅色';
+});
+
+renderTabs();
+renderTable();
+</script>
+</body>
+</html>

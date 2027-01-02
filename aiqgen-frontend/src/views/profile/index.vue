@@ -1,5 +1,12 @@
-﻿<template>
-  <div class="profile">
+<template>
+  <div class="page profile">
+    <div class="page-head">
+      <div>
+        <h1>个人中心</h1>
+        <p class="page-meta">基本资料与登录密码</p>
+      </div>
+    </div>
+
     <el-card class="card" shadow="never" header="基本资料">
       <el-form ref="profileFormRef" :model="profileForm" :rules="profileRules" label-width="90px">
         <el-form-item label="用户名">
@@ -103,12 +110,12 @@ async function savePassword() {
 
 <style scoped lang="scss">
 .profile {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-
   .card {
     width: 100%;
+
+    :deep(.el-form) {
+      max-width: 520px;
+    }
   }
 }
 </style>

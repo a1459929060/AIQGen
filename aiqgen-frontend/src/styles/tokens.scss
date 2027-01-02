@@ -1,0 +1,116 @@
+/**
+ * 设计令牌：Apple 极简 + Bento（AIQGen 前端改造，见 docs/08-前端改造方案.md）
+ * 统一前缀 --q-*，Element Plus 变量在其后映射；深色模式挂在 html.dark 上。
+ */
+:root {
+  --q-bg: #ffffff;
+  --q-surface: #f5f5f7;
+  --q-surface-warm: #fbfbfd;
+  --q-fg: #1d1d1f;
+  --q-fg-2: #424245;
+  --q-muted: #6e6e73;
+  --q-meta: #86868b;
+  --q-border: #d2d2d7;
+  --q-border-soft: #e8e8ed;
+  --q-accent: #0071e3;
+  --q-accent-hover: #0077ed;
+  --q-accent-active: #0066cc;
+  --q-link: #0066cc;
+  --q-success: #16a34a;
+  --q-warn: #eab308;
+  --q-danger: #dc2626;
+  --q-radius-sm: 8px;
+  --q-radius-md: 12px;
+  --q-radius-lg: 18px;
+  --q-radius-pill: 980px;
+  --q-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+  --q-focus-ring: 0 0 0 4px color-mix(in oklab, var(--q-accent), transparent 65%);
+  --q-motion-fast: 150ms;
+  --q-motion-base: 220ms;
+  --q-ease: cubic-bezier(0.28, 0, 0.22, 1);
+  --q-sidebar-w: 232px;
+  --q-topbar-h: 56px;
+  --q-font-display: "SF Pro Display", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --q-font-body: "SF Pro Text", "SF Pro Icons", "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --q-font-mono: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+
+  /* Element Plus 变量映射 */
+  --el-color-primary: var(--q-accent);
+  --el-color-primary-light-3: color-mix(in oklab, var(--q-accent), #ffffff 30%);
+  --el-color-primary-light-5: color-mix(in oklab, var(--q-accent), #ffffff 50%);
+  --el-color-primary-light-7: color-mix(in oklab, var(--q-accent), #ffffff 70%);
+  --el-color-primary-light-8: color-mix(in oklab, var(--q-accent), #ffffff 80%);
+  --el-color-primary-light-9: color-mix(in oklab, var(--q-accent), #ffffff 90%);
+  --el-color-primary-dark-2: color-mix(in oklab, var(--q-accent), #000000 20%);
+  --el-color-success: var(--q-success);
+  --el-color-warning: var(--q-warn);
+  --el-color-danger: var(--q-danger);
+  --el-bg-color: var(--q-bg);
+  --el-bg-color-page: var(--q-surface);
+  --el-bg-color-overlay: var(--q-bg);
+  --el-text-color-primary: var(--q-fg);
+  --el-text-color-regular: var(--q-fg-2);
+  --el-text-color-secondary: var(--q-muted);
+  --el-text-color-placeholder: var(--q-meta);
+  --el-text-color-disabled: var(--q-meta);
+  --el-border-color: var(--q-border);
+  --el-border-color-light: var(--q-border-soft);
+  --el-border-color-lighter: var(--q-border-soft);
+  --el-border-color-extra-light: var(--q-border-soft);
+  --el-border-color-dark: var(--q-meta);
+  --el-fill-color: var(--q-surface);
+  --el-fill-color-light: var(--q-surface);
+  --el-fill-color-lighter: var(--q-surface-warm);
+  --el-fill-color-blank: var(--q-bg);
+  --el-border-radius-base: var(--q-radius-sm);
+  --el-border-radius-small: 6px;
+  --el-border-radius-round: var(--q-radius-pill);
+  --el-box-shadow-light: var(--q-shadow);
+  --el-box-shadow: var(--q-shadow);
+  --el-font-family: var(--q-font-body);
+}
+
+html.dark {
+  --q-bg: #000000;
+  --q-surface: #1c1c1e;
+  --q-surface-warm: #111113;
+  --q-fg: #f5f5f7;
+  --q-fg-2: #d2d2d7;
+  --q-muted: #98989d;
+  --q-meta: #8e8e93;
+  --q-border: #3a3a3c;
+  --q-border-soft: #2c2c2e;
+  --q-accent: #0071e3;
+  --q-accent-hover: #0a84ff;
+  --q-accent-active: #0066cc;
+  --q-link: #2997ff;
+  --q-success: #4ade80;
+  --q-warn: #fbbf24;
+  --q-danger: #f87171;
+  --q-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  --q-focus-ring: 0 0 0 4px color-mix(in oklab, var(--q-accent), transparent 60%);
+
+  --el-bg-color: var(--q-bg);
+  --el-bg-color-page: var(--q-surface);
+  --el-bg-color-overlay: var(--q-bg);
+  --el-text-color-primary: var(--q-fg);
+  --el-text-color-regular: var(--q-fg-2);
+  --el-text-color-secondary: var(--q-muted);
+  --el-text-color-placeholder: var(--q-meta);
+  --el-text-color-disabled: var(--q-meta);
+  --el-border-color: var(--q-border);
+  --el-border-color-light: var(--q-border-soft);
+  --el-border-color-lighter: var(--q-border-soft);
+  --el-border-color-extra-light: var(--q-border-soft);
+  --el-border-color-dark: var(--q-meta);
+  --el-fill-color: var(--q-surface);
+  --el-fill-color-light: var(--q-surface);
+  --el-fill-color-lighter: var(--q-surface-warm);
+  --el-fill-color-blank: var(--q-bg);
+  --el-color-primary-light-3: color-mix(in oklab, var(--q-accent), #000000 25%);
+  --el-color-primary-light-5: color-mix(in oklab, var(--q-accent), #000000 40%);
+  --el-color-primary-light-7: color-mix(in oklab, var(--q-accent), #000000 60%);
+  --el-color-primary-light-8: color-mix(in oklab, var(--q-accent), #000000 70%);
+  --el-color-primary-light-9: color-mix(in oklab, var(--q-accent), #000000 80%);
+  --el-color-primary-dark-2: color-mix(in oklab, var(--q-accent), #ffffff 20%);
+}

@@ -1,0 +1,503 @@
+@use './tokens.scss';
+
+/* ---------------- 基础 ---------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--q-font-body);
+  font-size: 14px;
+  line-height: 1.47;
+  color: var(--q-fg);
+  background: var(--q-surface);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------------- 页面通用骨架 ---------------- */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 2px;
+}
+
+.page-head h1 {
+  margin: 0;
+  font-family: var(--q-font-display);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.012em;
+  color: var(--q-fg);
+}
+
+.page-meta {
+  margin: 5px 0 0;
+  font-size: 13px;
+  color: var(--q-muted);
+}
+
+.page-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ---------------- Element Plus 覆写 ---------------- */
+
+/* 按钮：胶囊化 */
+.el-button {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--q-radius-pill);
+  font-family: var(--q-font-body);
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color var(--q-motion-fast) var(--q-ease),
+    border-color var(--q-motion-fast) var(--q-ease), transform var(--q-motion-fast) var(--q-ease);
+}
+
+.el-button:active {
+  transform: scale(0.985);
+}
+
+.el-button--small {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.el-button--large {
+  height: 42px;
+  padding: 0 22px;
+  font-size: 14px;
+}
+
+.el-button.is-link {
+  height: auto;
+  padding: 0 2px;
+  border-radius: 6px;
+}
+
+.el-button--primary {
+  --el-button-bg-color: var(--q-accent);
+  --el-button-border-color: var(--q-accent);
+  --el-button-hover-bg-color: var(--q-accent-hover);
+  --el-button-hover-border-color: var(--q-accent-hover);
+  --el-button-active-bg-color: var(--q-accent-active);
+  --el-button-active-border-color: var(--q-accent-active);
+}
+
+.el-button--primary.is-plain {
+  --el-button-bg-color: color-mix(in oklab, var(--q-accent), transparent 92%);
+  --el-button-text-color: var(--q-accent-active);
+  --el-button-border-color: color-mix(in oklab, var(--q-accent), transparent 70%);
+}
+
+.el-button--danger.is-link,
+.el-button--primary.is-link {
+  --el-button-hover-link-text-color: var(--q-accent-hover);
+}
+
+/* 输入类控件：细边框 + 8px 圆角 */
+.el-input__wrapper,
+.el-select__wrapper {
+  min-height: 36px;
+  border-radius: var(--q-radius-sm);
+  background-color: var(--q-bg);
+  box-shadow: 0 0 0 1px var(--q-border) inset;
+  transition: box-shadow var(--q-motion-fast) var(--q-ease);
+}
+
+.el-input__wrapper:hover,
+.el-select__wrapper:hover {
+  box-shadow: 0 0 0 1px var(--q-meta) inset;
+}
+
+.el-input__wrapper.is-focus,
+.el-select__wrapper.is-focused {
+  box-shadow: 0 0 0 1px var(--q-accent) inset, var(--q-focus-ring);
+}
+
+.el-input__inner,
+.el-select__placeholder,
+.el-select__selected-item {
+  font-size: 13px;
+  color: var(--q-fg);
+}
+
+.el-select__placeholder.is-transparent {
+  color: var(--q-meta);
+}
+
+.el-textarea__inner {
+  border-radius: var(--q-radius-sm);
+  padding: 9px 12px;
+  font-family: var(--q-font-body);
+  font-size: 13px;
+  line-height: 1.6;
+  background-color: var(--q-bg);
+  color: var(--q-fg);
+  box-shadow: 0 0 0 1px var(--q-border) inset;
+}
+
+.el-textarea__inner:hover {
+  box-shadow: 0 0 0 1px var(--q-meta) inset;
+}
+
+.el-textarea__inner:focus {
+  box-shadow: 0 0 0 1px var(--q-accent) inset, var(--q-focus-ring);
+}
+
+.el-form-item {
+  margin-bottom: 16px;
+}
+
+.el-form-item__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--q-fg-2);
+}
+
+.el-form-item__error {
+  font-size: 11.5px;
+  color: var(--q-danger);
+}
+
+.el-input-number .el-input__wrapper {
+  padding-left: 36px;
+  padding-right: 36px;
+}
+
+/* 卡片 */
+.el-card {
+  background-color: var(--q-bg);
+  border: 1px solid var(--q-border-soft);
+  border-radius: var(--q-radius-lg);
+  box-shadow: none;
+  color: var(--q-fg);
+  overflow: hidden;
+}
+
+.el-card.is-always-shadow,
+.el-card.is-hover-shadow {
+  box-shadow: var(--q-shadow);
+}
+
+.el-card__header {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--q-border-soft);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--q-fg);
+}
+
+.el-card__body {
+  padding: 20px;
+}
+
+/* Tabs */
+.el-tabs__header {
+  margin-bottom: 16px;
+}
+
+.el-tabs__nav-wrap::after {
+  height: 1px;
+  background-color: var(--q-border-soft);
+}
+
+.el-tabs__item {
+  height: 38px;
+  padding: 0 !important;
+  margin-right: 26px;
+  font-size: 14px;
+  color: var(--q-muted);
+}
+
+.el-tabs__item:hover {
+  color: var(--q-fg);
+}
+
+.el-tabs__item.is-active {
+  color: var(--q-fg);
+  font-weight: 600;
+}
+
+.el-tabs__active-bar {
+  height: 2px;
+  background-color: var(--q-fg);
+}
+
+/* 表格 */
+.el-table {
+  --el-table-border-color: var(--q-border-soft);
+  --el-table-header-bg-color: transparent;
+  --el-table-header-text-color: var(--q-muted);
+  --el-table-row-hover-bg-color: var(--q-surface);
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-text-color: var(--q-fg);
+  font-size: 13px;
+  background: transparent;
+}
+
+.el-table th.el-table__cell {
+  padding: 9px 0;
+  font-size: 11.5px;
+  font-weight: 500;
+  background: transparent;
+  color: var(--q-muted);
+  border-bottom: 1px solid var(--q-border-soft);
+}
+
+.el-table td.el-table__cell {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--q-border-soft);
+  color: var(--q-fg);
+}
+
+.el-table__inner-wrapper::before {
+  display: none;
+}
+
+.el-table__body tr:last-child td.el-table__cell {
+  border-bottom: none;
+}
+
+.el-table .cell {
+  line-height: 1.5;
+}
+
+/* 标签：统一成胶囊 */
+.el-tag {
+  height: 22px;
+  padding: 0 8px;
+  border: none;
+  border-radius: var(--q-radius-pill);
+  font-size: 11px;
+  font-weight: 500;
+  background-color: color-mix(in oklab, var(--q-muted), transparent 90%);
+  color: var(--q-fg-2);
+}
+
+.el-tag--primary {
+  --el-tag-bg-color: color-mix(in oklab, var(--q-accent), transparent 90%);
+  --el-tag-border-color: transparent;
+  --el-tag-text-color: var(--q-accent-active);
+  background-color: var(--el-tag-bg-color);
+  color: var(--el-tag-text-color);
+}
+
+.el-tag--success {
+  --el-tag-bg-color: color-mix(in oklab, var(--q-success), transparent 90%);
+  --el-tag-border-color: transparent;
+  --el-tag-text-color: var(--q-success);
+  background-color: var(--el-tag-bg-color);
+  color: var(--el-tag-text-color);
+}
+
+.el-tag--warning {
+  --el-tag-bg-color: color-mix(in oklab, var(--q-warn), transparent 88%);
+  --el-tag-border-color: transparent;
+  --el-tag-text-color: color-mix(in oklab, var(--q-warn), #000000 25%);
+  background-color: var(--el-tag-bg-color);
+  color: var(--el-tag-text-color);
+}
+
+.el-tag--danger {
+  --el-tag-bg-color: color-mix(in oklab, var(--q-danger), transparent 90%);
+  --el-tag-border-color: transparent;
+  --el-tag-text-color: var(--q-danger);
+  background-color: var(--el-tag-bg-color);
+  color: var(--el-tag-text-color);
+}
+
+.el-tag--info {
+  --el-tag-bg-color: color-mix(in oklab, var(--q-muted), transparent 90%);
+  --el-tag-border-color: transparent;
+  --el-tag-text-color: var(--q-muted);
+  background-color: var(--el-tag-bg-color);
+  color: var(--el-tag-text-color);
+}
+
+/* 分页 */
+.el-pagination {
+  --el-pagination-bg-color: transparent;
+  --el-pagination-button-bg-color: transparent;
+  --el-pagination-hover-color: var(--q-accent);
+  --el-pagination-text-color: var(--q-muted);
+  --el-pagination-font-size: 12.5px;
+  padding: 0;
+  color: var(--q-muted);
+}
+
+.el-pagination.is-background .btn-next,
+.el-pagination.is-background .btn-prev,
+.el-pagination.is-background .el-pager li {
+  background-color: transparent;
+  border-radius: 6px;
+}
+
+.el-pagination .el-pager li {
+  font-weight: 500;
+}
+
+.el-pagination .el-pager li.is-active {
+  background-color: var(--q-surface);
+  color: var(--q-fg);
+}
+
+/* 弹窗与抽屉 */
+.el-dialog {
+  border-radius: var(--q-radius-lg);
+  background-color: var(--q-bg);
+  box-shadow: var(--q-shadow);
+}
+
+.el-dialog__header {
+  padding: 20px 24px 12px;
+  margin-right: 0;
+}
+
+.el-dialog__title {
+  font-family: var(--q-font-display);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--q-fg);
+}
+
+.el-dialog__body {
+  padding: 8px 24px 20px;
+  color: var(--q-fg-2);
+}
+
+.el-dialog__footer {
+  padding: 0 24px 20px;
+}
+
+.el-drawer {
+  background-color: var(--q-bg);
+}
+
+.el-drawer__header {
+  margin-bottom: 0;
+  padding: 20px 24px 12px;
+  color: var(--q-fg);
+  font-family: var(--q-font-display);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.el-drawer__body {
+  padding: 16px 24px;
+}
+
+.el-overlay {
+  background-color: rgba(0, 0, 0, 0.32);
+}
+
+/* 折叠面板 */
+.el-collapse {
+  border: none;
+}
+
+.el-collapse-item__header {
+  height: 46px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--q-border-soft);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--q-fg);
+  background: transparent;
+}
+
+.el-collapse-item__wrap {
+  border-bottom: 1px solid var(--q-border-soft);
+  background: transparent;
+}
+
+.el-collapse-item__content {
+  padding-bottom: 14px;
+  color: var(--q-fg-2);
+}
+
+/* 其他小部件 */
+.el-alert {
+  border-radius: var(--q-radius-md);
+  padding: 12px 14px;
+  background-color: var(--q-surface);
+  color: var(--q-fg-2);
+}
+
+.el-alert--info.is-light {
+  background-color: var(--q-surface);
+  border: 1px solid var(--q-border-soft);
+}
+
+.el-alert__title {
+  font-size: 12.5px;
+  color: var(--q-fg-2);
+}
+
+.el-descriptions__label {
+  font-size: 12px;
+  color: var(--q-muted);
+}
+
+.el-descriptions__content {
+  font-size: 13px;
+  color: var(--q-fg-2);
+}
+
+.el-empty__description p {
+  font-size: 13px;
+  color: var(--q-muted);
+}
+
+.el-switch {
+  --el-switch-on-color: var(--q-accent);
+}
+
+.el-checkbox__label,
+.el-radio__label {
+  font-size: 13px;
+}
+
+.el-message-box {
+  border-radius: var(--q-radius-lg);
+  background-color: var(--q-bg);
+  border: 1px solid var(--q-border-soft);
+  box-shadow: var(--q-shadow);
+}
+
+.el-message {
+  border-radius: var(--q-radius-pill);
+  border: 1px solid var(--q-border-soft);
+  box-shadow: var(--q-shadow);
+}

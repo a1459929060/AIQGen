@@ -1,5 +1,12 @@
-﻿<template>
-  <div class="generate-page">
+<template>
+  <div class="page generate-page">
+    <div class="page-head">
+      <div>
+        <h1>AI 出题</h1>
+        <p class="page-meta">设置知识点与参数，生成后逐题校对</p>
+      </div>
+    </div>
+
     <!-- 参数表单 -->
     <el-card class="card" shadow="never" header="生成参数">
       <el-form label-width="90px" class="param-form">

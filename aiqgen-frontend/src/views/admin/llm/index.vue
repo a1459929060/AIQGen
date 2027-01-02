@@ -1,6 +1,13 @@
-﻿<template>
-  <div class="llm-config">
-    <el-card class="card" shadow="never" header="大模型接口配置">
+<template>
+  <div class="page llm-config">
+    <div class="page-head">
+      <div>
+        <h1>模型配置</h1>
+        <p class="page-meta">接口地址、模型与每日配额</p>
+      </div>
+    </div>
+
+    <el-card class="card" shadow="never">
       <el-alert
         class="tip"
         type="info"

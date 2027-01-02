@@ -1,15 +1,17 @@
-﻿<template>
-  <div class="papers-page">
+<template>
+  <div class="page papers-page">
+    <div class="page-head">
+      <div>
+        <h1>试卷管理</h1>
+        <p class="page-meta">共 {{ Number(total) }} 份</p>
+      </div>
+      <div class="page-actions">
+        <el-button type="primary" @click="openManual">手动组卷</el-button>
+        <el-button @click="openAuto">自动组卷</el-button>
+      </div>
+    </div>
+
     <el-card class="card" shadow="never">
-      <template #header>
-        <div class="header">
-          <span>试卷管理</span>
-          <div>
-            <el-button type="primary" @click="openManual">手动组卷</el-button>
-            <el-button type="success" @click="openAuto">自动组卷</el-button>
-          </div>
-        </div>
-      </template>
 
       <el-form :inline="true">
         <el-form-item label="标题">
